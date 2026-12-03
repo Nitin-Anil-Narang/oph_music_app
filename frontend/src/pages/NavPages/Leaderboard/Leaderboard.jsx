@@ -8,6 +8,7 @@ import {
   navigateToArtistDetail,
   resolveLeaderboardOphId,
 } from "../../../utils/artistHash";
+import ComingSoon from "../../../components/ComingSoon/ComingSoon";
 
 /** Public leaderboard shows only the most recent N months (latest first). */
 const LEADERBOARD_MAX_MONTHS = 3;
@@ -27,6 +28,8 @@ const MONTH_INDEX = {
   November: 10,
   December: 11,
 };
+
+// null = loading, true = has data, false = empty
 
 /**
  * S3 payload: `{ [year]: { January: [...], ... } }`.
@@ -130,12 +133,13 @@ function Leaderboard() {
     const fetchArtist = async () => {
       try {
         const response = await axiosApi.get("/leaderboard/history");
+
         if (response.data?.success) {
+          const data = response.data.data;
+
           setArtistData(
-            response.data.data &&
-              typeof response.data.data === "object" &&
-              !Array.isArray(response.data.data)
-              ? response.data.data
+            data && typeof data === "object" && !Array.isArray(data)
+              ? data
               : {},
           );
         } else {
@@ -148,6 +152,7 @@ function Leaderboard() {
         setLoading(false);
       }
     };
+
     fetchArtist();
   }, []);
 
@@ -287,6 +292,10 @@ function Leaderboard() {
     }),
   };
 
+  if (leaderboardMonthEntries.length === 0) {
+    return <ComingSoon />;
+  }
+
   return (
     <>
       <Helmet>
@@ -315,14 +324,14 @@ function Leaderboard() {
           <div className="lg:px-10 px-6 xl:px-16">
             <div className="container w-full mb-8 h-[1px] mx-auto bg-gray-400 opacity-30 relative"></div>
           </div>
-          {leaderboardMonthEntries.length === 0 && (
+          {/* {leaderboardMonthEntries.length === 0 && (
             <div className="px-6 lg:px-10 xl:px-16 pb-24 text-center">
               <p className="text-gray-400 text-lg max-w-xl mx-auto">
                 Leaderboard rankings are not available yet. When monthly KPI
                 data is published, top artists will appear here.
               </p>
             </div>
-          )}
+          )} */}
           {/* ================= DESKTOP VIEW ================= */}
           {leaderboardMonthEntries.map(([title, artists]) => {
             const topArtists = getTopArtistsForMonth(artists);
@@ -402,7 +411,7 @@ function Leaderboard() {
                           }}
                           className="px-4 py-1 text-sm text-[#5DC9DE] border border-[#5DC9DE] rounded-full hover:bg-cyan-400 hover:text-black transition-colors"
                         >
-                         View Profile
+                          View Profile
                         </button>
                       </div>
                     </div>

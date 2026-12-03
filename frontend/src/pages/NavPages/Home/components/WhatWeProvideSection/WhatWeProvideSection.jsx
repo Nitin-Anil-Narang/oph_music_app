@@ -33,7 +33,7 @@ const WhatWeProvide = () => {
       <div className="lg:container lg:mx-auto pb-10 grid grid-cols-1 lg:pb-20 xl:pb-0 lg:grid-cols-2 gap-12 items-start">
         {/* Left Content */}
         <div className="space-y-6 mt-8 lg:text-left text-center">
-          <h2 className="text-4xl lg:text-5xl font-bold">
+          <h2 className="text-4xl lg:text-5xl font-bold uppercase">
             A Home Built Around{" "}
             <span className="text-[#5DC9DE]">What Artists Actually Need.</span>
           </h2> 

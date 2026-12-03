@@ -402,21 +402,23 @@ const IndividualEvent = () => {
       {!loading && singleEvent && (
         <div className="relative px-4 md:px-10 xl:px-16 text-white h-auto min-h-screen overflow-hidden bg-black">
           {/* Background Image Container with Soft Translucent Gradient Overlay */}
+          {/* Background Image Container */}
           <div
-            className="absolute inset-0 max-md:h-[80vh] md:h-[70vh]"
+            className="absolute inset-0 h-screen"
             style={{
               background: `linear-gradient(to bottom, 
-                rgba(0, 0, 0, 0.2) 0%, 
-                rgba(0, 0, 0, 0.5) 60%, 
-                rgba(0, 0, 0, 0.85) 100%), 
-                url(${singleEvent.thumbnail_url})`,
+      rgba(0, 0, 0, 0.2) 0%, 
+      rgba(0, 0, 0, 0.5) 60%, 
+      rgba(0, 0, 0, 0.85) 100%), 
+      url(${singleEvent.thumbnail_url})`,
               backgroundSize: "cover",
-              backgroundPosition: "top center",
+              backgroundPosition: "center center",
+              backgroundRepeat: "no-repeat",
             }}
           />
 
           {/* Solid Black Bottom Wrapper */}
-          <div className="absolute inset-0 bg-black" style={{ top: "80vh" }} />
+          {/* <div className="absolute inset-0 bg-black" style={{ top: "80vh" }} /> */}
 
           {/* Main Content */}
           <div className="relative z-10 container mx-auto my-10 pt-[200px] sm:pt-[400px]">
@@ -510,7 +512,7 @@ const IndividualEvent = () => {
               <div className="text-gray-300">
                 Participated Users:{" "}
                 <span className="text-[#5DC9DE]">
-                {singleEvent.total_bookings}
+                  {singleEvent.total_bookings}
                 </span>
               </div>
               <div className="text-emerald-400">

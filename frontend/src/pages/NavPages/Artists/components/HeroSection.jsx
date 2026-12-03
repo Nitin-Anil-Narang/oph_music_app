@@ -120,6 +120,8 @@ const HeroSection = ({
 
       {/* Fix: Added max-w-full to prevent horizontal layout overflow */}
       <div className="relative z-20 max-w-5xl w-full max-w-full text-center space-y-6 px-4">
+
+        
         <h1 className="text-4xl sm:text-5xl font-bold">
          <span className="text-[#5DC9DE]"> FIND THE TALENT </span> YOU NEED
         </h1>
