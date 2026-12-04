@@ -30,7 +30,7 @@ const WhatWeProvide = () => {
         loading="lazy"
         decoding="async"
       />
-      <div className="lg:container lg:mx-auto pb-10 grid grid-cols-1 lg:pb-20 xl:pb-0 lg:grid-cols-2 gap-12 items-start">
+      <div className="lg:container lg:mx-auto pb-10 grid grid-cols-1 lg:pb-16 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
         <div className="space-y-6 mt-8 lg:text-left text-center">
           <h2 className="text-4xl lg:text-5xl font-bold uppercase">
@@ -59,7 +59,7 @@ const WhatWeProvide = () => {
 
         {/* Right Image Grid - Desktop */}
         <img
-          className="object-cover z-30 hidden lg:block w-full xl:h-[900px] md:h-[500px] lg:h-[650px] xl:mt-[-150px] mt-0 "
+          className="object-contain z-30 hidden lg:block w-full h-auto max-h-[650px] mx-auto rounded-2xl"
           src={whatWePro}
           alt="Free Music Distribution"
           loading="lazy"
@@ -68,9 +68,9 @@ const WhatWeProvide = () => {
       </div>
 
       {/* Mobile Image - Below Content */}
-      <div className="lg:hidden relative h-[650px] mt-[70px] max-[760px]:mt-0 lg:mt-0">
+      <div className="lg:hidden mt-6 flex justify-center">
         <img
-          className="object-cover absolute top-1/2 -translate-y-1/2 h-[600px]"
+          className="object-contain w-full max-w-[500px] h-auto rounded-2xl"
           src={whatWePro}
           alt="Free Music Distribution"
           loading="lazy"
