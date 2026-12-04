@@ -10,7 +10,7 @@ const MusicTasteSection = () => {
         <div
           className="hidden md:block relative overflow-hidden bg-gradient-to-r from-pink-500/20 to-blue-900/40 rounded-2xl"
           style={{
-            backgroundImage: "url('/assets/images/musicTasteSectionBg.png')",
+            backgroundImage: "url('/assets/images/oph-community-song-registration-offer.webp')",
             backgroundRepeat: "no-repeat",
             backgroundSize: "cover",
             backgroundPosition: "center center",
@@ -55,7 +55,7 @@ const MusicTasteSection = () => {
             {/* Parent Container for Sizing the Image Section */}
             <div className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center">
               <img
-                src="/assets/images/musicTasteSectionBg.png"
+                src="/assets/images/oph-community-song-registration-offer.webp"
                 alt="Independent artists platform"
                 className="w-full h-full object-center"
               />
