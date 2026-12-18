@@ -194,9 +194,8 @@ const MYEPK = () => {
 
     let sum = 0;
 
-    for(let i = 0; i < songs.length; i++)
-    {
-        sum += songs[i].total_song_views;
+    for (let i = 0; i < songs.length; i++) {
+      sum += songs[i].total_song_views;
     }
 
     return sum;
@@ -248,9 +247,8 @@ const MYEPK = () => {
           <div
             className="absolute inset-0  bg-black"
             style={{
-              backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 50%, rgba(0, 0, 0, 1) 100%), url(${
-                artist.photos[0]
-              })`,
+              backgroundImage: `linear-gradient(to bottom, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 50%, rgba(0, 0, 0, 1) 100%), url(${artist.photos[0]
+                })`,
               backgroundSize: "cover",
               backgroundPosition: "center",
               backgroundRepeat: "no-repeat",
@@ -320,9 +318,9 @@ const MYEPK = () => {
                     {artist.total_content}{" "}
                     {artist.total_content > 1 ? "Songs" : "Song"}
                     {/* {artist.total_views > 0 && "— " + formatListeners(artist.total_views)} */}
-                    <span className="text-primary mb-2 font-bold"> - { sumOfPlays(artist.songs) } Listeners</span>
+                    <span className="text-primary mb-2 font-bold"> - {sumOfPlays(artist.songs)} Listeners</span>
                   </p>
-                  
+
                 )}
                 <span className="text-primary mb-2 font-bold"></span>
                 <p className="text-gray-400 mb-6">{artist.bio}</p>
@@ -514,7 +512,7 @@ const MYEPK = () => {
                             <div className="flex-1">
                               <p className="text-white text-sm mb-1">{String(index + 1).padStart(2, "0")}</p>
                               <p className="text-white font-bold text-base leading-tight">{song.song_name}</p>
-                              <p className="text-gray-400 text-sm">{song.primary_artist}</p>
+                              <p className="text-gray-400 text-sm">{song.primary_artist}, {song.credits}</p>
                             </div>
                             <button
                               className="w-9 h-9 bg-[#6F4FA0] rounded-full flex items-center justify-center flex-shrink-0 ml-3"
