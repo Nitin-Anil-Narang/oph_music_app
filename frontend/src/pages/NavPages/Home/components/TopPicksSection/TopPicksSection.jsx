@@ -274,7 +274,7 @@ const TopPicksSection = () => {
         <div className="mb-1 relative p-4 lg:px-6 xl:px-16">
           <h2 className="text-4xl font-bold text-center mb-2 uppercase">
             This Month, <span className="lg:text-[#5DC9DE]">Three Rockstars</span>{" "}
-            Shine Bright in our Community.
+            Shine Bright in our Community
           </h2>
           <p className="text-gray-400 text-center mb-1">
             The rank comes from real numbers, it comes from what you actually do

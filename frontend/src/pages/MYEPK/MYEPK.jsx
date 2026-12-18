@@ -473,7 +473,7 @@ const MYEPK = () => {
                           <td className="py-3 px-1 text-center">
                             <div className="flex flex-col items-center">
                               <span className="font-medium">{song.song_name}</span>
-                              <span className="text-gray-400 text-xs">{song.primary_artist}</span>
+                              <span className="text-gray-400 text-xs">{song.primary_artist}, {song.credits}</span>
                             </div>
                           </td>
                           <td className="py-3 px-1 text-center">

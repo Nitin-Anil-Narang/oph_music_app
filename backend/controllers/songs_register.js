@@ -14,7 +14,7 @@ exports.insertNewSongRegDetails = async (req, res) => {
     const { oph_id, project_type, name, release_date, lyricalVid, next_step, videoType, } = req.body;
 
     if (!oph_id || !project_type || !name || !release_date || !next_step) {
-      await connection.rollback();
+      // await connection.rollback();
       return res.status(400).json({
         success: false,
         message: "Missing required fields",
@@ -34,7 +34,7 @@ exports.insertNewSongRegDetails = async (req, res) => {
 
     const dateFree = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, release_date);
     if (!dateFree) {
-      await connection.rollback();
+      // await connection.rollback();
       return res.status(409).json({
         success: false,
         message: "This release date is no longer available. Please choose another date.",
@@ -85,7 +85,7 @@ exports.insertNewSongRegDetails = async (req, res) => {
       });
     }
   } catch (err) {
-    await connection.rollback();
+    // await connection.rollback();
     console.error("Error in insertNewSongRegDetails:", err);
     return res.status(500).json({ success: false, message: "Server error" });
   } finally {
@@ -101,10 +101,9 @@ exports.insertHybridSongRegDetails = async (req, res) => {
     
     const { oph_id, project_type, name, release_date, lyricalVid, available_on_music_platforms, next_step, projectsType, videoType } = req.body;
 
-    console.log(req.body);
 
     if (!oph_id || !project_type || !name || !release_date) {
-      await connection.rollback();
+      // await connection.rollback();
       return res.status(400).json({
         success: false,
         message: "Missing required fields",
@@ -124,12 +123,13 @@ exports.insertHybridSongRegDetails = async (req, res) => {
 
     const dateFreeHybrid = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, release_date);
     if (!dateFreeHybrid) {
-      await connection.rollback();
+      // await connection.rollback();
       return res.status(409).json({
         success: false,
         message: "This release date is no longer available. Please choose another date.",
       });
     }
+
 
     const RegSongRes = await songRegModel.insertHybridSong(
       oph_id,
@@ -143,6 +143,7 @@ exports.insertHybridSongRegDetails = async (req, res) => {
       videoType,
       connection
     );
+
 
     if (RegSongRes) {
       // Use insertId from the insert result (auto-increment)
@@ -158,6 +159,7 @@ exports.insertHybridSongRegDetails = async (req, res) => {
 
       // Paid in advance: sync status_payment from Date Booking if this date was pre-booked
       if (normalizedProjectType === "Paid in Advance" && release_date) {
+
         await SongApplicationStatusService.syncStatusPaymentFromDateBooking(
           connection,
           oph_id,
@@ -176,7 +178,7 @@ exports.insertHybridSongRegDetails = async (req, res) => {
       });
     }
   } catch (err) {
-    await connection.rollback();
+    // await connection.rollback();
     console.error("Error in insertHybridSongRegDetails:", err);
     return res.status(500).json({ success: false, message: "Server error" });
   } finally {

@@ -14,34 +14,34 @@ import CustomVideoPlayer from "../../../../components/CustomVideoPlayer/CustomVi
 const artistTypeData = {
   "Independent artist": [
     "Everything to Build your Music Career",
-    "Make Your Music Discoverable.",
-    "More Opportunities. More Income.",
+    "Make Your Music Discoverable",
+    "More Opportunities. More Income",
     "Make the Music you Love. Leave the Rest to Us",
     "Let the Right People Find You",
     "No Location Barriers on Events",
     "Give Your Story a Place to Live",
-    "Get Seen. Track Your Growth. Get Rewarded.",
-    "Plan Your Release. Reach More People.",
-    "Keep 100% of What You Earn.",
+    "Get Seen. Track Your Growth. Get Rewarded",
+    "Plan Your Release. Reach More People",
+    "Keep 100% of What You Earn",
     "Take Your Music to TV",
     "Get Your Moment in the Spotlight",
-    "Make Yourself Findable.",
+    "Make Yourself Findable",
   ],
 
   "Special artist": [
-    "Tell Your Story. Show Your Work.",
-    "Get Discovered. Stay Visible.",
+    "Tell Your Story. Show Your Work",
+    "Get Discovered. Stay Visible",
     "Compete From Your Own Space",
     "Be Heard - Let Your Songs Be at One Place",
     "Stay in Control of Your Identity",
-    "Your Room Can Be Your Stage.",
-    "Be Found. Connect Directly.",
-    "Keep 100% of What You Earn.",
-    "More Events. More Opportunities.",
-    "One Decision. Life-Time Membership.",
-    "Be Found. Be Heard.",
+    "Your Room Can Be Your Stage",
+    "Be Found. Connect Directly",
+    "Keep 100% of What You Earn",
+    "More Events. More Opportunities",
+    "One Decision. Life-Time Membership",
+    "Be Found. Be Heard",
     "Regular Opportunities",
-    "Where Music Finds You.",
+    "Where Music Finds You",
   ],
 };
 
@@ -621,8 +621,8 @@ const SignUpForm = () => {
         />
 
         <h1 className="text-xl sm:text-3xl text-left text-white font-bold mt-8">
-          <span className="text-[#5DC9DE]">THIS IS WHERE YOU BELONG:</span>A
-          HOME FOR EVERY ARTIST.
+          <span className="text-[#5DC9DE]">THIS IS WHERE YOU BELONG:</span> A
+          HOME FOR EVERY ARTIST
         </h1>
         <h2 className="text-left mt-3 text-xs sm:text-sm text-[#9BA3B7] leading-relaxed">
           You don’t need a Big Name, a Big Following, or the Big Connections to
@@ -634,7 +634,7 @@ const SignUpForm = () => {
             TWO DOORS. ONE FAMILY. BUILT FOR TWO DIFFERENT ARTISTS.
           </h2>
           <h2 className="uppercase text-xs sm:text-base font-semibold mt-2 text-[#5DC9DE]">
-            Every Artist Has a Different Journey. Which One Is Yours?
+            Every Artist Has a Different Journey. Which One Is Yours ?
           </h2>
 
           {/* Artist Type Selector Buttons - Mobile Only */}
@@ -1365,7 +1365,7 @@ const SignUpForm = () => {
           <div className="container w-full h-[1px] mx-auto bg-[#666666] my-5 opacity-30 relative"></div>
 
           <h2 className="text-center mt-8 sm:mt-12 text-xl sm:text-3xl font-bold">
-            Limited Founding Offer for Only First 1000 Artists — <span className="text-[#5DC9DE]">40% Discount.</span>
+            Limited Founding Offer for Only First 1000 Artists<span className="text-[#5DC9DE]"> — 40% Discount.</span>
           </h2>
 
           <div className="hidden lg:grid lg:grid-cols-2 gap-12 mt-8">
@@ -1374,7 +1374,7 @@ const SignUpForm = () => {
               <h3 className="text-lg font-semibold text-white mb-4">
                 Independent Artist Membership Registration –{" "}
                 <span className="text-[#5DC9DE]">
-                  <span className="line-through decoration-[1.5px]">
+                  <span className="line-through decoration-[1.5px] text-[16px] text-gray-400">
                     ₹5,000
                   </span> ₹2,999 One Time Fee.
                 </span>
@@ -1392,7 +1392,7 @@ const SignUpForm = () => {
               <h3 className="text-lg font-semibold text-white mb-4">
                 Specialist Artist Membership Registration –{" "}
                 <span className="text-[#5DC9DE]">
-                  <span className="line-through decoration-[1.5px]">
+                  <span className="line-through decoration-[1.5px] text-[16px] text-gray-400">
                     ₹2,500
                   </span> ₹1,499 One Time Fee.
                 </span>

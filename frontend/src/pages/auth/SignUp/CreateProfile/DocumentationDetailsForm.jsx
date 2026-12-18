@@ -133,56 +133,56 @@ const DocumentationDetailsForm = () => {
           const aadharFrontFile =
             doc.AadharFrontURL || doc.aadhar_front_url
               ? await urlToFile(
-                  doc.AadharFrontURL || doc.aadhar_front_url,
-                  "aadhar-front.png",
-                )
+                doc.AadharFrontURL || doc.aadhar_front_url,
+                "aadhar-front.png",
+              )
               : null;
           const aadharBackFile =
             doc.AadharBackURL || doc.aadhar_back_url
               ? await urlToFile(
-                  doc.AadharBackURL || doc.aadhar_back_url,
-                  "aadhar-back.png",
-                )
+                doc.AadharBackURL || doc.aadhar_back_url,
+                "aadhar-back.png",
+              )
               : null;
           const panFrontFile =
             doc.PanFrontURL || doc.pan_front_url
               ? await urlToFile(
-                  doc.PanFrontURL || doc.pan_front_url,
-                  "pan-front.png",
-                )
+                doc.PanFrontURL || doc.pan_front_url,
+                "pan-front.png",
+              )
               : null;
           const signatureFile =
             doc.SignatureImageURL || doc.signature_image_url
               ? await urlToFile(
-                  doc.SignatureImageURL || doc.signature_image_url,
-                  "signature.png",
-                )
+                doc.SignatureImageURL || doc.signature_image_url,
+                "signature.png",
+              )
               : null;
 
           const baseForm = {
             aadharFront: aadharFrontFile
               ? {
-                  file: aadharFrontFile,
-                  preview: doc.AadharFrontURL || doc.aadhar_front_url,
-                }
+                file: aadharFrontFile,
+                preview: doc.AadharFrontURL || doc.aadhar_front_url,
+              }
               : null,
             aadharBack: aadharBackFile
               ? {
-                  file: aadharBackFile,
-                  preview: doc.AadharBackURL || doc.aadhar_back_url,
-                }
+                file: aadharBackFile,
+                preview: doc.AadharBackURL || doc.aadhar_back_url,
+              }
               : null,
             panFront: panFrontFile
               ? {
-                  file: panFrontFile,
-                  preview: doc.PanFrontURL || doc.pan_front_url,
-                }
+                file: panFrontFile,
+                preview: doc.PanFrontURL || doc.pan_front_url,
+              }
               : null,
             signature: signatureFile
               ? {
-                  file: signatureFile,
-                  preview: doc.SignatureImageURL || doc.signature_image_url,
-                }
+                file: signatureFile,
+                preview: doc.SignatureImageURL || doc.signature_image_url,
+              }
               : null,
             bankName: BankName,
             accountHolder:
@@ -526,7 +526,7 @@ const DocumentationDetailsForm = () => {
     } catch (error) {
       toast.error(
         error.response?.data?.message ||
-          "Failed to update documentation details",
+        "Failed to update documentation details",
       );
     } finally {
       setLoading(false);
@@ -540,7 +540,7 @@ const DocumentationDetailsForm = () => {
         <div className="fixed inset-0 bg-black/80 flex flex-col items-center justify-center z-50">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-400"></div>
           <p className="mt-4 text-cyan-400 text-center">
-            📑 A few final steps before you become part of the family.
+            ⏳ Preparing your music space...
           </p>
         </div>
       )}

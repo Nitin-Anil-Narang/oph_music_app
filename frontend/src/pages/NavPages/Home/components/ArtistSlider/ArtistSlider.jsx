@@ -398,14 +398,10 @@ const ArtistSlider = ({
         <div className="flex flex-col sm:flex-row justify-between items-center sm:items-start mb-8 sm:mb-16">
           <div className="text-left px-3 p-0 lg:max-w-6xl">
             <h2 className="text-2xl lg:text-5xl font-black mb-3 uppercase tracking-tight lg:text-[#5DC9DE] leading-tight">
-              THE REST OF OUR MUSIC FAMILY.
+              <span className="text-[#fff]">FIND THE RIGHT ARTIST IN SECONDS.</span> ALREADY PART OF THE FAMILY. READY TO MEET THEM?
             </h2>
             <p className="text-gray-400 text-sm sm:text-base">
-              You don’t have to be #1 to be found. Every artist
-              here has a story, a skill, and a connection waiting
-              to happen. Your next collaboration
-              could be just one message away.
-
+              No chasing Instagram DMs. No searching for an agent. No one taking a cut. Choose a skill, city, or language. Find the right profile, see their work, and connect directly.
             </p>
             {/* <h2 className="text-2xl lg:text-5xl font-black mb-3 uppercase tracking-tight lg:text-[#5DC9DE] leading-tight">
               FIND THE RIGHT ARTIST IN SECONDS. ALREADY PART OF THE FAMILY.

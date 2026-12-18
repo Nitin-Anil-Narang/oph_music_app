@@ -8,10 +8,15 @@ class SongApplicationStatusService {
    * when a song is registered. For paid-in-advance + lyrical, use recompute (both payments).
    */
   async syncStatusPaymentFromDateBooking(connection, ophId, songId, releaseDate) {
+    console.log("in song application");
+    console.log("connection:", connection);
+    console.log("ophId:", ophId, "songId:", songId, "releaseDate:", releaseDate);
     const [srRows] = await connection.execute(
       "SELECT project_type, Lyrics_services FROM songs_register WHERE song_id = ? AND oph_id = ? LIMIT 1",
       [songId, ophId]
     );
+
+    console.log("srRows:", srRows);
     const sr = srRows?.[0];
     const isPaidAdvanceLyrical = sr?.project_type && String(sr.project_type).toLowerCase().includes("paid in advance")
       && (sr.Lyrics_services === true || sr.Lyrics_services === 1 || sr.Lyrics_services === "true");
@@ -105,18 +110,41 @@ class SongApplicationStatusService {
    * approved = both approved, rejected = either rejected, under review = else.
    */
   async recomputePaymentStatusFromPayments(connection, songId, ophId) {
+    console.log("Recomputing payment status for songId:", songId, "ophId:", ophId);
+    console.log("connection123:", connection);
+
+    console.log("CONNECTION STATE:", {
+      threadId: connection.connection?.threadId,
+      fatalError: connection.connection?._fatalError,
+      protocolError: connection.connection?._protocolError,
+      streamDestroyed: connection.connection?.stream?.destroyed,
+      streamEnded: connection.connection?.stream?.readableEnded,
+      streamWritableEnded: connection.connection?.stream?.writableEnded,
+      poolClosed: connection.connection?._pool?._closed,
+      commandQueue: connection.connection?._commands?.length
+    });
+
+
+    console.log("connection.execute:", connection.execute)
+
     const [srRows] = await connection.execute(
-      "SELECT project_type, Lyrics_services, release_date FROM songs_register WHERE song_id = ? AND (oph_id = ? OR OPH_ID = ?) LIMIT 1",
-      [songId, ophId, ophId]
+      "SELECT project_type, Lyrics_services, release_date FROM songs_register WHERE song_id = ? AND oph_id = ?  LIMIT 1",
+      [songId, ophId]
     );
+    console.log("srRows123:", srRows);
     const sr = srRows?.[0];
     if (!sr) return false;
     const isPaidInAdvance = sr.project_type && String(sr.project_type).toLowerCase().includes("paid in advance");
     const hasLyrical = sr.Lyrics_services === true || sr.Lyrics_services === 1 || sr.Lyrics_services === "true";
 
+    console.log("isPaidInAdvance:", isPaidInAdvance, "hasLyrical:", hasLyrical);
+
+
     if (!isPaidInAdvance || !hasLyrical) {
+      console.log("Not paid-in-advance + lyrical, skipping recomputePaymentStatusFromPayments");
       return false; // Caller should use single-payment logic
     }
+
 
     const dateStr = sr.release_date
       ? (typeof sr.release_date === "string" ? sr.release_date.slice(0, 10) : sr.release_date instanceof Date ? sr.release_date.toISOString().slice(0, 10) : null)
@@ -175,7 +203,7 @@ class SongApplicationStatusService {
     } else if (dateBookingStatus === "approved" && lyricalStatus === "approved") {
       statusPayment = "approved";
     } else if (dateBookingStatus === "under review" || lyricalStatus === "under review" ||
-               dateBookingStatus === "approved" || lyricalStatus === "approved") {
+      dateBookingStatus === "approved" || lyricalStatus === "approved") {
       statusPayment = "under review";
     }
 
@@ -398,11 +426,10 @@ class SongApplicationStatusService {
   async updateSongRelease(
     connection,
     songData
-  )
-   {
+  ) {
 
-    const { oph_id, song_id, song_name, primary_artist, secondary_artists} = songData;
-    
+    const { oph_id, song_id, song_name, primary_artist, secondary_artists } = songData;
+
     await connection.execute(
       `INSERT INTO song_release (oph_id,songId, song_name, primary_artist,featuring_artist ) VALUES (?,?,?,?,?)`,
       [oph_id, song_id, song_name, primary_artist, secondary_artists],

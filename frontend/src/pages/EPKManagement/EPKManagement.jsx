@@ -453,8 +453,9 @@ const EPKManagement = () => {
             </div>
 
             <p className="text-white font-medium text-[14px] md:text-[20px] mt-[20px] md:mt-[35px]">
-              ADD SONG TO YOUR PROFILE (Adding Process of Song is Separate from
-              Profile Details)
+              ADD SONG TO YOUR PROFILE <span className="text-[12px] md:text-[16px] text-gray-400">
+                (Adding Process of Song is Separate from Profile Details)
+              </span>
             </p>
             <Link
               to="/dashboard/add-new-song"
@@ -498,7 +499,7 @@ hover:bg-[#5A3F85] "
 
       {status.length > 0 && (
         <section className="mb-[20px]">
-          <h1 className="font-extrabold text-[35px] lg:text-[55px] mt-[20px] md:mt-[55px] text-[#5DC9DE]">
+          <h1 className="text-[#5DC9DE] text-2xl sm:text-3xl font-bold uppercase drop-shadow-[0_0_15px_rgba(34,211,238,1)] mt-[20px] md:mt-[55px]">
             GET YOUR UPDATE STATUS
           </h1>
 
@@ -581,10 +582,16 @@ hover:bg-[#5A3F85] "
                       })}
                     </td>
                     <td className="py-[12px] font-bold text-[16px]">
-                      {stat.field} update
+                      {stat.field === "Artist Story Vid"
+                        ? "Artist Story Video"
+                        : stat.field === "Image update"
+                          ? "Image Update"
+                          : stat.field.includes("Artist Story")
+                            ? stat.field
+                            : `${stat.field} Update`}
                     </td>
                     <td className="py-[12px] font-bold text-[16px]">
-                      {stat.status}
+                      {stat.status.replace(/\b\w/g, (char) => char.toUpperCase())}
                     </td>
                     <td className="py-[12px] font-bold text-[16px]">
                       {stat.reason || "-"}

@@ -91,9 +91,9 @@ const ProfessionalDetailsForm = () => {
     instagramUrl: "",
     facebookUrl: "",
     appleMusicUrl: "",
-    ExperienceYearly: 0,
-    experienceMonths: 0,
-    songsPlanned: 0,
+    ExperienceYearly: '',
+    experienceMonths: '',
+    songsPlanned: '',
     songPlanningDuration: "",
   });
 
@@ -106,9 +106,9 @@ const ProfessionalDetailsForm = () => {
     instagramUrl: "",
     facebookUrl: "",
     appleMusicUrl: "",
-    ExperienceYearly: 0,
-    experienceMonths: 0,
-    songsPlanned: 0,
+    ExperienceYearly: '',
+    experienceMonths: '',
+    songsPlanned: '',
     songPlanningDuration: "",
   });
   // console.log(formData,"formdata");
@@ -194,7 +194,7 @@ const ProfessionalDetailsForm = () => {
           instagramUrl: artist.InstagramLink || "",
           facebookUrl: artist.FacebookLink || "",
           appleMusicUrl: artist.AppleMusicLink || "",
-          ExperienceYearly: Math.floor((artist.ExperienceMonthly || 0) / 12),
+          ExperienceYearly: Math.ceil((artist.ExperienceYearly || 0) / 12),
           experienceMonths: (artist.ExperienceMonthly || 0) % 12,
           songPlanningDuration: artist.SongsPlanningType || "",
           songsPlanned: artist.SongsPlanningCount || 0,
@@ -211,7 +211,7 @@ const ProfessionalDetailsForm = () => {
           instagramUrl: artist.InstagramLink || "",
           facebookUrl: artist.FacebookLink || "",
           appleMusicUrl: artist.AppleMusicLink || "",
-          ExperienceYearly: Math.floor((artist.ExperienceMonthly || 0) / 12),
+          ExperienceYearly: Math.ceil((artist.ExperienceYearly || 0) / 12),
           experienceMonths: (artist.ExperienceMonthly || 0) % 12,
           songPlanningDuration: artist.SongsPlanningType || "",
           songsPlanned: artist.SongsPlanningCount || 0,
@@ -445,7 +445,7 @@ const ProfessionalDetailsForm = () => {
         <div className="fixed inset-0 bg-black/80 flex flex-col items-center justify-center z-50">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-400"></div>
           <p className="mt-4 text-cyan-400 text-center">
-            🎤 Every artist has a story. Let’s bring yours into focus.
+            📑 A few final steps before you become part of the family.
           </p>
         </div>
       )}
@@ -663,13 +663,12 @@ const ProfessionalDetailsForm = () => {
                     Years
                   </label>
                   <input
-                    type="number"
-                    min={0}
-                    value={formData.ExperienceYearly}
+                    type="text"
+                    value={formData.ExperienceYearly || ''}
                     onChange={(e) =>
                       setFormData((prev) => ({
                         ...prev,
-                        ExperienceYearly: parseInt(e.target.value) || 0,
+                        ExperienceYearly: parseInt(e.target.value) || '',
                       }))
                     }
                     className="w-[95%] sm:w-96 md:w-full h-12 border-l-[1px] border-t-[1px] border-r-[1px] backdrop-blur-md border-[#757475] px-4 text-white bg-[rgba(30,30,30,0.7)] rounded-full outline-none shadow-inner
@@ -681,13 +680,12 @@ const ProfessionalDetailsForm = () => {
                     Months
                   </label>
                   <input
-                    type="number"
-                    min={0}
-                    value={formData.experienceMonths}
+                    type="text"
+                    value={formData.experienceMonths || ''}
                     onChange={(e) =>
                       setFormData((prev) => ({
                         ...prev,
-                        experienceMonths: parseInt(e.target.value) || 0,
+                        experienceMonths: parseInt(e.target.value) || '',
                       }))
                     }
                     className="w-[95%] sm:w-96 md:w-full h-12 border-l-[1px] border-t-[1px] border-r-[1px] backdrop-blur-md border-[#757475] px-4 text-white bg-[rgba(30,30,30,0.7)] rounded-full outline-none shadow-inner
@@ -702,17 +700,16 @@ const ProfessionalDetailsForm = () => {
                 <>
                   <div className="space-y-2">
                     <label className="block text-white text-sm mb-1 sm:mb-3 text-xs sm:text-sm">
-                      Number of Songs You Plan: *{" "}
+                      Number of Songs You Plan: {" "}
                       <span className="text-red-500">*</span>
                     </label>
                     <input
-                      min={0}
-                      type="number"
-                      value={formData.songsPlanned}
+                      type="text"
+                      value={formData.songsPlanned || ''}
                       onChange={(e) =>
                         setFormData((prev) => ({
                           ...prev,
-                          songsPlanned: parseInt(e.target.value) || 0,
+                          songsPlanned: parseInt(e.target.value) || '',
                         }))
                       }
                       className="w-[95%] sm:w-96 md:w-full h-12 border-l-[1px] border-t-[1px] border-r-[1px] backdrop-blur-md border-[#757475] px-4 text-white bg-[rgba(30,30,30,0.7)] rounded-full outline-none shadow-inner
@@ -722,7 +719,7 @@ const ProfessionalDetailsForm = () => {
 
                   <div className="w-full space-y-2">
                     <label className="block w-full mb-1 sm:mb-3 text-xs sm:text-sm">
-                      Song Planning Duration: *{" "}
+                      Song Planning Duration: {" "}
                       <span className="text-red-500">*</span>
                     </label>
                     <FilterSelect
@@ -731,9 +728,9 @@ const ProfessionalDetailsForm = () => {
                       ariaLabel="Song Planning Duration"
                       className="w-full h-12 border-l-[1px] border-t-[1px] border-r-[1px] backdrop-blur-md border-[#757475] px-4 text-white bg-[rgba(30,30,30,0.7)] rounded-full outline-none shadow-inner focus:ring-2 focus:border-[#5DC8DF] transition duration-200 cursor-pointer flex items-center justify-between gap-2"
                       options={[
-                        { value: "monthly", label: "Per Monthly" },
-                        { value: "quarterly", label: "Per Quarterly" },
-                        { value: "yearly", label: "Per Yearly" },
+                        { value: "Monthly", label: "Per Monthly" },
+                        { value: "Quarterly", label: "Per Quarterly" },
+                        { value: "Yearly", label: "Per Yearly" },
                       ]}
                       onChange={(val) =>
                         setFormData((prev) => ({

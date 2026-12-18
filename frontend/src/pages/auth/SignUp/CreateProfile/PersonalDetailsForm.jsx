@@ -216,6 +216,8 @@ const PersonalDetailsForm = () => {
     return isSimilarity;
   };
 
+
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -238,6 +240,13 @@ const PersonalDetailsForm = () => {
 
       return;
     }
+
+    if (formData.contactNumber.length > 10 || formData.contactNumber.length < 10) {
+      toast.error("Please enter a valid 10-digit phone number");
+      setLoading(false);
+      return;
+    }
+
     if (!formData.email) {
       toast.error("Please enter your email");
       setLoading(false);
@@ -340,8 +349,7 @@ const PersonalDetailsForm = () => {
         <div className="fixed inset-0 bg-black/80 flex flex-col items-center justify-center z-50">
           <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-cyan-400"></div>
           <p className="mt-4 text-cyan-400 text-center">
-            👋 Getting to know the artist behind the music. Every music journey
-            starts somewhere. Let’s get yours started.
+            🎤 Every artist has a story. Let’s bring yours into focus.
           </p>
         </div>
       )}
@@ -462,7 +470,7 @@ const PersonalDetailsForm = () => {
                 </div>
                 <input
                   type="tel"
-                  name="Phone Number *"
+                  name="contactNumber"
                   placeholder="000000000"
                   value={formData.contactNumber}
                   onChange={handleInputChange}
