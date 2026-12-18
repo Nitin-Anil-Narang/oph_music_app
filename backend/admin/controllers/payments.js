@@ -7,11 +7,14 @@ const {
   songRegistrationApprovedEmail,
   songRegistrationRejectedEmail,
   specialArtistSongApprovedEmail,
+  specialArtistSongPaymentApprovedEmail,
   specialArtistSongRejectedEmail,
   dateBookingApprovedEmail,
+  dateBookingRejectedEmail,
   paymentApprovedEmail,
   paymentRejectedEmail,
   eventBookingApprovedEmail,
+  eventBookingRejectedEmail,
   signupPaymentApprovedEmail,
   signupPaymentRejectedEmail,
 } = require("../../utils/emailTemplates");
@@ -170,10 +173,10 @@ const updateStatus = async (req, res) => {
           );
         } else if (place === "Special artist song registration") {
           emailSubject = "🎶 Your Song Is Officially Registered with OPH Community!";
-          emailBody = specialArtistSongApprovedEmail(userName, transactionId, null);
+          emailBody = specialArtistSongPaymentApprovedEmail(userName, transactionId, paymentDetails[0]?.amount || null);
         } else if (place === "Registration") {
           emailSubject = "🎉 Welcome to the OPH Community Family!";
-          emailBody = signupPaymentApprovedEmail(userName, transactionId, null);
+          emailBody = signupPaymentApprovedEmail(userName, transactionId, paymentDetails[0]?.amount || null);
         } else {
           emailBody = paymentApprovedEmail(userName, transactionId);
         }
@@ -210,7 +213,7 @@ const updateStatus = async (req, res) => {
             userName,
             transactionId,
             reject_reason,
-            null,
+            paymentDetails[0]?.amount || null,
           );
         } else if (place === "Special artist song registration") {
           rejectionSubject = "Update on Your Special Artist Song — Payment ⚠️";
@@ -218,11 +221,11 @@ const updateStatus = async (req, res) => {
             userName,
             transactionId,
             reject_reason,
-            null,
+            paymentDetails[0]?.amount || null,
           );
         } else if (place === "Registration") {
           rejectionSubject = "Action Needed: Your Membership Payment Needs Attention ⚠️";
-          rejectionBody = signupPaymentRejectedEmail(userName, transactionId, reject_reason, null);
+          rejectionBody = signupPaymentRejectedEmail(userName, transactionId, reject_reason, paymentDetails[0]?.amount || null);
         } else {
           rejectionBody = paymentRejectedEmail(userName, transactionId, reject_reason);
         }
@@ -609,7 +612,7 @@ const updateEventPaymentSp = async (req, res) => {
             from: "OPH Community <creators@ophcommunity.org>",
             to: userEmail,
             subject: "Update on Your Event Booking — Payment ⚠️",
-            html: paymentRejectedEmail(userName, transactionId, reject_reason),
+            html: eventBookingRejectedEmail(userName, transactionId, reject_reason, null),
           });
           console.log("✓✓✓ Event rejection email sent successfully!");
           console.log("Email result:", JSON.stringify(emailResult, null, 2));
@@ -870,7 +873,7 @@ const setPaymentVerificationController = async (req, res) => {
             from: "OPH Community <creators@ophcommunity.org>",
             to: userEmail,
             subject: "Update on Your Date Booking — Payment ⚠️",
-            html: paymentRejectedEmail(userName, null, reason),
+            html: dateBookingRejectedEmail(userName, null, release_date, reason, null),
           });
           console.log("Rejection email sent successfully:", emailResult);
         }
