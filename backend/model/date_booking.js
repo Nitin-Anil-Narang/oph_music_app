@@ -235,6 +235,7 @@ const getAllBookingsByID = async (ophid) => {
                LOWER(TRIM(p.from_source)) = 'date booking'
                OR LOWER(TRIM(p.from_source)) = 'datebooking'
              )
+             AND DATE(p.release_date) = DATE(c.current_booking_date)
          )
          OR EXISTS (
            SELECT 1 FROM payments p
