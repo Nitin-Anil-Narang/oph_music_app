@@ -22,7 +22,8 @@ const getSpecialArtistDetails = async (ophid) => {
     sps.song_type,
     sps.audio_url,
     sps.views,
-    sps.status AS song_status
+    sps.status AS song_status,
+    sps.credits
 FROM user_details ud
 LEFT JOIN professional_details pd 
     ON ud.oph_id = pd.oph_id
@@ -69,7 +70,7 @@ AND (
          AND p.status = 'approved')
     )
 GROUP BY sas.oph_id;`,
-    [ophid,ophid],
+    [ophid, ophid],
   );
 
   const songMap = {};
@@ -85,6 +86,7 @@ GROUP BY sas.oph_id;`,
         personal_photo: row.personal_photo,
         profession: row.profession,
         location: row.location,
+
         total_content: song_count.length > 0 ? song_count[0].total_content : 0,
         // total_views: row.total_views,
         bio: row.bio,
@@ -97,6 +99,7 @@ GROUP BY sas.oph_id;`,
             id: row.song_id,
             song_name: row.song_name,
             song_type: row.song_type,
+            credits: row.credits,
             primary_artist: row.full_name,
             total_song_views: row.views,
             audio_url: row.audio_url,
@@ -110,6 +113,7 @@ GROUP BY sas.oph_id;`,
         id: row.song_id,
         song_name: row.song_name,
         song_type: row.song_type,
+        credits: row.credits,
         primary_artist: row.full_name,
         total_song_views: row.views,
         audio_url: row.audio_url,

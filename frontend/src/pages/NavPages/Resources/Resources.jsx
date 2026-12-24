@@ -101,7 +101,7 @@ function Resources() {
             <div className="relative z-10">
               {/* Trophy */}
               <div className="mx-auto mb-8 flex h-28 w-28 items-center justify-center rounded-full border border-[#5DC9DE]/30 bg-[#5DC9DE]/10 shadow-[0_0_50px_rgba(93,201,222,0.15)]">
-                <span className="text-6xl">👤</span>
+                <span className="text-6xl">🤝</span>
               </div>
 
               {/* Badge */}
@@ -114,22 +114,18 @@ function Resources() {
 
               {/* Heading */}
               <h1 className="text-4xl font-black leading-tight text-white sm:text-6xl">
-                One Profile. Your Complete Music Identity.
+                A Community That Shares, Grows & Creates Together!
                 <span className="mt-2 text-cyan"> </span>
               </h1>
 
               {/* Description */}
               <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-gray-400 sm:text-lg">
-                Your work deserves a place where people can find it — and where
-                you can find each other.
+                We're building a space where artists can share valuable resources, exchange knowledge, and learn from one another — because a stronger community grows together.
               </p>
 
               {/* Bottom section */}
               <div className="mt-10 flex flex-col items-center justify-center gap-3">
-                <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-gray-300">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#5DC9DE]" />
-                  🔍 Search  •  👤 Find  •  💬 Connect  •  🤝 Work
-                </div>
+                <div class="flex items-center gap-2 text-sm font-semibold tracking-wider text-gray-300"><span class="h-2 w-2 animate-pulse rounded-full bg-[#5DC9DE]"></span>GREAT THINGS ARE ON THE WAY</div>
 
                 <div className="mt-3 h-1.5 w-40 overflow-hidden rounded-full bg-gray-700">
                   <div className="h-full w-1/2 animate-pulse rounded-full bg-gradient-to-r from-[#5DC9DE] to-[#6F4FA0]" />

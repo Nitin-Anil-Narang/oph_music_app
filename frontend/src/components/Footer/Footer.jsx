@@ -38,8 +38,8 @@ function Footer({ className = "" }) {
         <div className="w-full flex flex-col lg:flex-row justify-between items-center">
           <div className="text-md text-center lg:text-left text-[#9BA3B7] w-full lg:w-1/3 px-8 lg:px-0 py-3">
             OPH COMMUNITY - A Best Music Platform For Music Artists in India
-            Search & Connect • 50% Off on Events • 0% Commission. • One-time
-            Membership.
+            Search & Connect • 50% Off on Events • 0% Commission • One-time
+            Membership
           </div>
           <ul className="hidden lg:flex gap-8 justify-end text-white w-1/2">
             <li>

@@ -14,6 +14,8 @@ const Notification = () => {
   const formatTitle = (title = "") => {
     title = title?.toString() ?? "";
 
+    console.log(title);
+
     let newTitle = "";
 
     if (
@@ -86,7 +88,9 @@ const Notification = () => {
       title.toLowerCase().includes("rejected")
     ) {
       const eventName =
-        title.match(/Publishing\s+"(.*?)"\s+Rejected/)?.[1] ?? "";
+        title.match(/Publishing\s+"([^"]+)"\s+rejected/i)?.[1] ?? "";
+      console.log(eventName);
+
 
       newTitle = `TV Publishing “${eventName}” Content is Rejected!`;
     } else if (
@@ -241,12 +245,14 @@ const Notification = () => {
       message
         .toLowerCase()
         .includes(
-          "has been rejected for special artist song registration due to not proper.",
+          "has been rejected for special artist song registration due to",
         )
     ) {
       const eventName = message.match(/ID:\s+(.*?)\s+has/)?.[1] ?? "";
 
-      newMessage = `Your payment could not be approved for the Profile Song Registration with Transaction ID: ${eventName}`;
+      const reason = message.match(/due to\s*(.*)$/);
+
+      newMessage = `Your payment could not be approved for the Profile Song Registration due to ${reason?.[1]} with Transaction ID: ${eventName}`;
     } else if (
       message
         .toLowerCase()
@@ -335,9 +341,8 @@ const Notification = () => {
     return (
       <div
         onClick={() => handleNotificationClick(note)}
-        className={`flex gap-4 p-4 border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer ${
-          !note.read_status ? "bg-[#1e293b]" : ""
-        }`}
+        className={`flex gap-4 p-4 border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer ${!note.read_status ? "bg-[#1e293b]" : ""
+          }`}
       >
         <div className="flex-shrink-0">
           <div className="w-12 h-12 p-2 bg-cyan-950 rounded-lg flex items-center justify-center">

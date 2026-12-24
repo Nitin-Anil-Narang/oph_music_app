@@ -283,10 +283,12 @@ function Artists() {
                 <div className="absolute -bottom-20 -left-16 h-56 w-56 rounded-full border border-[#6F4FA0]/20" />
 
                 <div className="relative z-10">
+                  {/* Trophy */}
                   <div className="mx-auto mb-8 flex h-28 w-28 items-center justify-center rounded-full border border-[#5DC9DE]/30 bg-[#5DC9DE]/10 shadow-[0_0_50px_rgba(93,201,222,0.15)]">
-                    <span className="text-6xl">🤝</span>
+                    <span className="text-6xl">👤</span>
                   </div>
 
+                  {/* Badge */}
                   <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#5DC9DE]/30 bg-[#5DC9DE]/10 px-5 py-2">
                     <span className="h-2 w-2 animate-pulse rounded-full bg-[#5DC9DE]" />
                     <span className="text-xs font-bold uppercase tracking-[3px] text-[#5DC9DE]">
@@ -294,21 +296,23 @@ function Artists() {
                     </span>
                   </div>
 
+                  {/* Heading */}
                   <h1 className="text-4xl font-black leading-tight text-white sm:text-6xl">
-                    A Community That Shares, Grows & Creates Together!
+                    One Profile. Your Complete Music Identity.
                     <span className="mt-2 text-cyan"> </span>
                   </h1>
 
+                  {/* Description */}
                   <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-gray-400 sm:text-lg">
-                    We're building a space where artists can share valuable
-                    resources, exchange knowledge, and learn from one another —
-                    because a stronger community grows together.
+                    Your work deserves a place where people can find it — and where
+                    you can find each other.
                   </p>
 
+                  {/* Bottom section */}
                   <div className="mt-10 flex flex-col items-center justify-center gap-3">
                     <div className="flex items-center gap-2 text-sm font-semibold tracking-wider text-gray-300">
                       <span className="h-2 w-2 animate-pulse rounded-full bg-[#5DC9DE]" />
-                      GREAT THINGS ARE ON THE WAY
+                      🔍 Search  •  👤 Find  •  💬 Connect  •  🤝 Work
                     </div>
 
                     <div className="mt-3 h-1.5 w-40 overflow-hidden rounded-full bg-gray-700">
