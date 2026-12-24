@@ -61,6 +61,7 @@ export default function RegisterSongForm() {
   const [selectedPlans, setSelectedPlans] = useState([]);
   const [payableAmount, setPayableAmount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [costingData, setCostingData] = useState([]);
   const [songRegAmount, setSongRegAmount] = useState(0);
   const [lyricalVideoAmount, setLyricalVideoAmount] = useState(0);
@@ -661,6 +662,11 @@ export default function RegisterSongForm() {
       return;
     }
 
+    if (projectType === "paid in advance" && !projectsType) {
+      toast.error("Please select Project Type (New or Hybrid).");
+      return;
+    }
+
     // Validate video type selection
     if (
       !videoType ||
@@ -692,6 +698,7 @@ export default function RegisterSongForm() {
     // Correctly transform formData
     const updatedFormData = {
       ...formData,
+      release_date: releaseYmd,
       song_reg: songReg,
       lyrical_services: lyrical_services,
       cp_line: `${artistName} - ${stageName}`,
@@ -706,12 +713,17 @@ export default function RegisterSongForm() {
     // const { c_line, ...payload } = updatedFormData;
     // delete updatedFormData.isAvailableOnMusicPlatform;
 
-    if (projectType === "paid in advance") {
-      paidInAdvance(updatedFormData);
-    } else if (projectType === "new project") {
-      newProject(updatedFormData);
-    } else if (projectType === "hybrid project") {
-      hybridProject(updatedFormData);
+    setIsSubmitting(true);
+    try {
+      if (projectType === "paid in advance") {
+        await paidInAdvance(updatedFormData);
+      } else if (projectType === "new project") {
+        await newProject(updatedFormData);
+      } else if (projectType === "hybrid project") {
+        await hybridProject(updatedFormData);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
     // if (updatedFormData.available_on_music_platforms) {
     //   toast.success("Song Registered Successfully !!!!");
@@ -873,7 +885,7 @@ export default function RegisterSongForm() {
           </select> */}
 
           <FilterSelect
-            value={formData.release_date}
+            value={bookingDateToYMD(formData.release_date)}
             placeholder="Select a blocked date"
             ariaLabel="Blocked Date"
             options={artistBlockedDates.map((date) => {
@@ -882,7 +894,7 @@ export default function RegisterSongForm() {
               });
 
               return {
-                value: formattedDate,
+                value: bookingDateToYMD(date),
                 label: formattedDate,
               };
             })}
@@ -1272,15 +1284,18 @@ export default function RegisterSongForm() {
             <button
               type="submit"
               disabled={
+                isSubmitting ||
                 releaseDateCheckLoading ||
                 isBlockedDate(formData.release_date) ||
                 (!isUpdateReleaseDateOnly && !agreement)
               }
               className="w-full bg-cyan-400 text-gray-900 rounded-full py-3 font-semibold hover:bg-cyan-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isUpdateReleaseDateOnly
-                ? "Update release date & continue"
-                : "Continue"}
+              {isSubmitting
+                ? "Submitting..."
+                : isUpdateReleaseDateOnly
+                  ? "Update release date & continue"
+                  : "Continue"}
             </button>
           </form>
         </div>
