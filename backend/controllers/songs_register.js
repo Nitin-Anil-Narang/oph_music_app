@@ -3,6 +3,7 @@ const db = require("../DB/connect");
 const SongApplicationStatusService = require("../services/song/SongApplicationStatusService");
 const SongRegistrationService = require("../services/song/SongRegistrationService");
 const DateBookingService = require("../services/dateBooking/DateBookingService");
+const { normalizeCalendarDateOnly } = require("../utils/calendarDateUtils");
 
 
 exports.insertNewSongRegDetails = async (req, res) => {
@@ -32,7 +33,9 @@ exports.insertNewSongRegDetails = async (req, res) => {
       normalizedProjectType = "Paid in Advance";
     }
 
-    const dateFree = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, release_date);
+    const normalizedReleaseDate = normalizeCalendarDateOnly(release_date) || release_date;
+
+    const dateFree = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, normalizedReleaseDate);
     if (!dateFree) {
       // await connection.rollback();
       return res.status(409).json({
@@ -45,7 +48,7 @@ exports.insertNewSongRegDetails = async (req, res) => {
       oph_id,
       normalizedProjectType,
       name,
-      release_date,
+      normalizedReleaseDate,
       lyricalVid === false ? false : true, // Convert to boolean
       next_step,
       videoType,
@@ -66,12 +69,12 @@ exports.insertNewSongRegDetails = async (req, res) => {
       );
 
       // Paid in advance: sync status_payment from Date Booking if this date was pre-booked
-      if (normalizedProjectType === "Paid in Advance" && release_date) {
+      if (normalizedProjectType === "Paid in Advance" && normalizedReleaseDate) {
         await SongApplicationStatusService.syncStatusPaymentFromDateBooking(
           connection,
           oph_id,
           song_id,
-          release_date
+          normalizedReleaseDate
         );
       }
       
@@ -121,7 +124,9 @@ exports.insertHybridSongRegDetails = async (req, res) => {
       normalizedProjectType = "Paid in Advance";
     }
 
-    const dateFreeHybrid = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, release_date);
+    const normalizedReleaseDate = normalizeCalendarDateOnly(release_date) || release_date;
+
+    const dateFreeHybrid = await DateBookingService.isReleaseDateFreeForOph(connection, oph_id, normalizedReleaseDate);
     if (!dateFreeHybrid) {
       // await connection.rollback();
       return res.status(409).json({
@@ -135,7 +140,7 @@ exports.insertHybridSongRegDetails = async (req, res) => {
       oph_id,
       normalizedProjectType,
       name,
-      release_date,
+      normalizedReleaseDate,
       lyricalVid === false ? false : true, // Convert to boolean
       available_on_music_platforms,
       next_step,
@@ -158,13 +163,13 @@ exports.insertHybridSongRegDetails = async (req, res) => {
       );
 
       // Paid in advance: sync status_payment from Date Booking if this date was pre-booked
-      if (normalizedProjectType === "Paid in Advance" && release_date) {
+      if (normalizedProjectType === "Paid in Advance" && normalizedReleaseDate) {
 
         await SongApplicationStatusService.syncStatusPaymentFromDateBooking(
           connection,
           oph_id,
           song_id,
-          release_date
+          normalizedReleaseDate
         );
       }
       
