@@ -2,6 +2,7 @@ const payment_details = require("../model/payments");
 const { saveNotification } = require("../../utils/notify");
 const { updateSongStatus } = require("../model/songs");
 const AdminPaymentService = require("../services/AdminPaymentService");
+
 const { Resend } = require("resend");
 const {
   songRegistrationApprovedEmail,
@@ -167,14 +168,14 @@ const updateStatus = async (req, res) => {
         } else if (place === "Date booking") {
           const releaseDate =
             paymentDetails[0]?.release_date || "your selected date";
-          emailSubject = "▦ New Release Date Has Been Approved!";
+          emailSubject = "🗓️ New Release Date Has Been Approved!";
           emailBody = dateBookingApprovedEmail(
             userName,
             transactionId,
             releaseDate,
           );
         } else if (place === "Special Artist Song Registration") {
-          emailSubject = "🎶 Your Song Is Officially Registered with OPH Community!";
+          emailSubject = "🎶 Your Specialist Song Payment Has Been Approved!";
           emailBody = specialArtistSongPaymentApprovedEmail(userName, transactionId, paymentDetails[0]?.amount || null);
         } else if (place === "Registration") {
           emailSubject = "🎉 Welcome to the OPH Community Family!";
@@ -852,7 +853,7 @@ const setPaymentVerificationController = async (req, res) => {
           const emailResult = await resend.emails.send({
             from: "OPH Community <creators@ophcommunity.org>",
             to: userEmail,
-            subject: "▦ New Release Date Has Been Approved!",
+            subject: "🗓️ New Release Date Has Been Approved!",
             html: dateBookingApprovedEmail(userName, null, release_date),
           });
           console.log("Email sent successfully:", emailResult);
