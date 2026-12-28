@@ -21,7 +21,7 @@ const MusicTasteSection = () => {
           style={{
             backgroundImage: "url('/assets/images/oph-community-song-registration-offer.webp')",
             backgroundRepeat: "no-repeat",
-            backgroundSize: "cover",
+            backgroundSize: "100% 100%",
             backgroundPosition: "center center",
             minHeight: "45rem",
           }}
