@@ -34,6 +34,9 @@ const HeroSection = ({ handleSearch, setArtistExists, artistExists, handleFilter
         aria-label="Artists Websites"
       />
 
+      {/* Dark overlay to reduce background brightness */}
+      <div className="absolute inset-0 bg-black/30 z-10" />
+
       {/* Content */}
       <div className="relative z-20 max-w-3xl w-full pt-[100px] sm:pt-[140px] sm:min-h-[70vh] min-h-[40vh] text-center space-y-6 flex flex-col items-center justify-center">
 

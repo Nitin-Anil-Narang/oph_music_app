@@ -56,13 +56,15 @@ const WhatWeProvide = () => {
         </div>
 
         {/* Right Image Grid - Desktop */}
-        <img
-          className="object-contain z-30 hidden lg:block w-full h-auto max-h-[650px] mx-auto rounded-2xl"
-          src={whatWePro}
-          alt="Free Music Distribution"
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="mt-6 flex justify-center">
+          <img
+            className="object-contain hidden lg:block w-full h-auto mx-auto rounded-2xl"
+            src={whatWePro}
+            alt="Free Music Distribution"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
       </div>
 
       {/* Mobile Image - Below Content */}
