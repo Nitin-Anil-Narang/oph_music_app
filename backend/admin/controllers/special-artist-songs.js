@@ -126,7 +126,7 @@ const setSongStatusController = async (req, res) => {
               const emailResult = await resend.emails.send({
                 from: "OPH Community <creators@ophcommunity.org>",
                 to: userEmail,
-                subject: "Special Artist Song Approved!",
+                subject: "🎶 Your Song Is Officially Registered with OPH Community!",
                 html: specialArtistSongApprovedEmail(userName, transactionId, songName),
               });
               console.log("✓✓✓ Song approval email sent successfully!");

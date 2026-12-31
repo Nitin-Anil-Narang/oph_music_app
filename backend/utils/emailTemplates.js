@@ -483,7 +483,7 @@ const specialArtistSongRejectedEmail = (
       </tr>
     </table>
     <p style="margin: 0 0 20px 0; font-size: 15px; color: #555555; line-height: 1.6;">
-      Go through the feedback below, make the required changes, and resubmit for another review if needed.
+      Go through the feedback above, make the required changes, and resubmit for another review if needed.
     </p>
     <p style="margin: 0 0 20px 0; font-size: 15px; color: #555555; line-height: 1.6;">
       A rejection is not the end of your journey. Take the feedback, keep improving, and come back stronger.
