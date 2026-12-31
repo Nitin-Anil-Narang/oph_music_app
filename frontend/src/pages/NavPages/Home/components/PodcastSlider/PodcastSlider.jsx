@@ -24,6 +24,19 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
   const [allPodcasts, setAllPodcasts] = useState([]);
   const hasAutoPlayed = useRef({}); // Track which videos have auto-played
 
+  const sliderRef = useRef(null);
+
+
+  useEffect(() => {
+    if (!sliderRef.current) return;
+
+    if (playingIndex !== null) {
+      sliderRef.current.slickPause();
+    } else {
+      sliderRef.current.slickPlay();
+    }
+  }, [playingIndex]);
+
   useEffect(() => {
     const fetchPodcasts = async () => {
       try {
@@ -114,13 +127,20 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
   };
 
   const handleVideoPlay = (index) => {
+    setPlayingIndex(index);
+
+    // Pause slider autoplay
+    sliderRef.current?.slickPause();
+
     if (!isPlayButtonClicked) {
-      // Pause all other videos on the page (but not the current one)
+      // Pause all other videos
       videoRefs.current.forEach((videoRef, idx) => {
         if (videoRef && idx !== index) {
           const video = videoRef.videoElement || videoRef;
+
           if (video && video.pause) {
             video.pause();
+
             if (video.currentTime !== undefined) {
               video.currentTime = 0;
             }
@@ -128,6 +148,14 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
         }
       });
     }
+  };
+
+  const handleVideoPause = (index) => {
+    setPlayingIndex((currentIndex) =>
+      currentIndex === index ? null : currentIndex
+    );
+
+    hasAutoPlayed.current[index] = false;
   };
 
   const stopAllVideos = () => {
@@ -150,17 +178,23 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
     speed: 500,
     slidesToShow: filteredPodcasts.length >= 3 ? 1 : filteredPodcasts.length,
     slidesToScroll: 1,
+
     autoplay: true,
     autoplaySpeed: 3000,
+    pauseOnHover: true,
+    pauseOnFocus: true,
+
     dots: false,
     arrows: false,
     centerMode: filteredPodcasts.length >= 3,
     centerPadding: filteredPodcasts.length >= 3 ? "15%" : "0",
+
     beforeChange: () => setIsDragging(true),
     afterChange: () => {
       setIsDragging(false);
       stopAllVideos();
     },
+
     responsive: [
       {
         breakpoint: 1024,
@@ -278,119 +312,8 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
       </div>
 
       <div className="podcast-slider w-full px-2 sm:px-4 lg:px-16">
-        {filteredPodcasts.length < 3 ? (
-          <div className="flex overflow-x-auto">
-            {filteredPodcasts.map((podcast, index) => (
-              <div
-                key={index}
-                className="px-1 sm:px-2 lg:px-4 w-full flex-shrink-0"
-              >
-                <div className="rounded-xl overflow-hidden relative">
-                  {playingIndex === index ? (
-                    <CustomVideoPlayer
-                      ref={(el) => {
-                        videoRefs.current[index] = el;
-                        // Auto-play when ref is set and component is ready (only once)
-                        if (el && el.play && !hasAutoPlayed.current[index]) {
-                          hasAutoPlayed.current[index] = true;
-                          setTimeout(() => {
-                            if (el && el.play && playingIndex === index) {
-                              el.play().catch((err) => {
-                                console.error("Auto-play error:", err);
-                              });
-                            }
-                          }, 150);
-                        }
-                      }}
-                      src={podcast.video_url}
-                      poster={podcast.thumbnail_url}
-                      className="w-full aspect-[16/9] rounded-xl"
-                      pauseOtherVideos={true}
-                      onPlay={() => {
-                        // Only handle video play if not triggered by button click
-                        if (!isPlayButtonClicked) {
-                          handleVideoPlay(index);
-                        }
-                      }}
-                      onPause={() => {
-                        // Reset auto-play flag when paused
-                        if (playingIndex !== index) {
-                          hasAutoPlayed.current[index] = false;
-                        }
-                      }}
-                    />
-                  ) : (
-                    <div className="relative cursor-pointer overflow-hidden">
-                      <div className="w-full aspect-[16/9]">
-                        <Image
-                          src={podcast.thumbnail_url}
-                          fallback={<Shimmer width={160} height={90} />}
-                          alt={podcast.title}
-                          NativeImgProps={{
-                            className: "w-full h-full object-cover rounded-xl",
-                          }}
-                        />
-                      </div>
-                      <div
-                        className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50"
-                        onClick={() => handlePlayPauseVideo(index)}
-                      >
-                        <img
-                          src={PlayButton}
-                          className="w-[100px] sm:w-[150px]"
-                          alt="Play Button"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-4 sm:p-6 text-center">
-                  <Link
-                    to={buildResourcePath("podcast", podcast.id, podcast.title)}
-                  >
-                    <h3 className="text-xl font-semibold mb-2 hover:text-[#5DC9DE] hover:cursor-pointer">
-                      {podcast.title}
-                    </h3>
-                  </Link>
-
-                  {/* Meta Info */}
-                  <div className="text-gray-400 text-sm sm:text-base space-y-1">
-                    <div>
-                      <span>{podcast.artist_name}</span>
-                      <span className="mx-2">—</span>
-                      <span>{podcast.duration_in_minutes || "--"} min</span>
-                      <span className="mx-2">—</span>
-                      <span>{formatListeners(podcast.views)}</span>
-                    </div>
-
-                    {/* Podcast Bio */}
-                    {podcast.credit_name && (
-                      <div className="text-gray-300 text-sm mt-1 break-words">
-                        {podcast.credit_name}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Hashtags */}
-                  {podcast.keywords && (
-                    <div className="flex flex-wrap gap-2 justify-center mt-3">
-                      {podcast.keywords.split(",").map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="px-2 py-1 bg-gray-700 rounded text-xs break-words"
-                        >
-                          #{keyword.trim()}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <Slider {...settings}>
+        {filteredPodcasts.length > 0 && (
+          <Slider ref={sliderRef} {...settings}>
             {filteredPodcasts.map((podcast, index) => (
               <div key={index} className="px-1 sm:px-2 lg:px-4 w-full">
                 <div className="rounded-xl overflow-hidden relative">
@@ -414,18 +337,8 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
                       poster={podcast.thumbnail_url}
                       className="w-full aspect-[16/9] rounded-xl"
                       pauseOtherVideos={true}
-                      onPlay={() => {
-                        // Only handle video play if not triggered by button click
-                        if (!isPlayButtonClicked) {
-                          handleVideoPlay(index);
-                        }
-                      }}
-                      onPause={() => {
-                        // Reset auto-play flag when paused
-                        if (playingIndex !== index) {
-                          hasAutoPlayed.current[index] = false;
-                        }
-                      }}
+                      onPlay={() => handleVideoPlay(index)}
+                      onPause={() => handleVideoPause(index)}
                     />
                   ) : (
                     <div className="relative cursor-pointer overflow-hidden">
@@ -462,25 +375,25 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
                     </h3>
                   </Link>
                   <div className="text-gray-400 text-sm sm:text-base">
-                    <span>{podcast.artist_name}</span>
-                    <span className="mx-2">—</span>
+                    <span className="text-[#5DC9DE]">{podcast.artist_name}</span>
+                    <span className="mx-2 text-[#5DC9DE]">—</span>
                     <span>{podcast.duration_in_minutes || "--"} min</span>
                     <span className="mx-2">—</span>
                     <span>{formatListeners(podcast.views)}</span>
                     <br />
-                    <span className="text-[rgb(93,201,222)]">
+                    <span>
                       {podcast.credit_name || ""}
                     </span>
                     <div className="flex flex-wrap gap-2 justify-center mt-2">
                       {podcast.keywords
                         ? podcast.keywords.split(",").map((keyword, index) => (
-                            <span
-                              key={index}
-                              className="px-2 py-1 bg-gray-700 rounded text-xs"
-                            >
-                              #{keyword.trim()}
-                            </span>
-                          ))
+                          <span
+                            key={index}
+                            className="px-2 py-1 bg-gray-700 rounded text-xs"
+                          >
+                            #{keyword.trim()}
+                          </span>
+                        ))
                         : null}
                     </div>
                   </div>

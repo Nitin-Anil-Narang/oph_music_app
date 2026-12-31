@@ -183,51 +183,7 @@ function ReelsSlider({ searchText, title, onDataLoaded }) {
       </div>
 
       <div className="reels-slider w-full px-4 lg:px-16">
-        {filteredReels.length <= 2 ? (
-          <div className="flex justify-center flex-wrap gap-6 md:gap-8 lg:gap-10">
-            {filteredReels.map((reel, index) => (
-              <div
-                key={index}
-                className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 xl:w-1/5"
-              >
-                <div
-                  className="relative overflow-hidden rounded-2xl cursor-pointer shadow-lg transform transition-transform duration-300 hover:scale-105"
-                  style={{ aspectRatio: "3/4.5" }}
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onMouseUp={() => handleMouseUp(reel.video_url)}
-                  onClick={() => handleCardActivate(reel.video_url)}
-                >
-                  <div className="w-full h-full rounded-2xl overflow-hidden">
-                    <Image
-                      src={reel.thumbnail_url}
-                      fallback={<Shimmer width={400} height={500} />}
-                      alt={reel.title}
-                      NativeImgProps={{
-                        className: "w-full h-full object-cover",
-                      }}
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-center justify-center">
-                    <img
-                      src={PlayButton}
-                      alt="Play"
-                      className="w-20 h-20 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24"
-                    />
-                  </div>
-                </div>
-                <div className="p-4 sm:p-6 text-center">
-                  <Link
-                    to={buildResourcePath("reel", reel.id, reel.title)}
-                    className="block text-xl md:text-2xl font-semibold mb-2 hover:text-[#5DC9DE] hover:cursor-pointer"
-                  >
-                    {reel.title}
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
+        {filteredReels.length > 0 && (
           <Slider {...settings}>
             {filteredReels.map((reel, index) => (
               <div key={index} className="px-3 lg:px-6">

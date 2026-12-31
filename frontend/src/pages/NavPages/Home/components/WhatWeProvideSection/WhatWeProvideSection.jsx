@@ -58,7 +58,7 @@ const WhatWeProvide = () => {
         {/* Right Image Grid - Desktop */}
         <div className="mt-6 flex justify-center">
           <img
-            className="object-contain hidden lg:block w-full h-auto mx-auto rounded-2xl"
+            className="object-contain hidden lg:block w-full h-auto mx-auto rounded-[60px]"
             src={whatWePro}
             alt="Free Music Distribution"
             loading="lazy"
@@ -70,7 +70,7 @@ const WhatWeProvide = () => {
       {/* Mobile Image - Below Content */}
       <div className="lg:hidden mt-6 flex justify-center">
         <img
-          className="object-contain w-full max-w-[500px] h-auto rounded-2xl"
+          className="object-contain w-full max-w-[500px] h-auto rounded-[60px]"
           src={whatWePro}
           alt="Free Music Distribution"
           loading="lazy"

@@ -8,6 +8,7 @@ const MusicTasteSection = () => {
       <div className="mx-auto px-[12px] lg:px-8" style={{ maxWidth: "135rem" }}>
         {/* Desktop Layout */}
         <div
+
           onClick={() => navigate("/auth/signup")}
           role="button"
           tabIndex={0}
@@ -17,7 +18,7 @@ const MusicTasteSection = () => {
               navigate("/auth/signup");
             }
           }}
-          className="hidden md:block relative overflow-hidden bg-gradient-to-r from-pink-500/20 to-blue-900/40 rounded-2xl cursor-pointer"
+          className="hidden md:block relative overflow-hidden border border-[#5DC9DE] rounded-[10px] bg-gradient-to-r from-pink-500/20 to-blue-900/40 cursor-pointer"
           style={{
             backgroundImage: "url('/assets/images/oph-community-song-registration-offer.webp')",
             backgroundRepeat: "no-repeat",
@@ -44,7 +45,7 @@ const MusicTasteSection = () => {
                   navigate("/auth/signup");
                 }
               }}
-              className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center cursor-pointer"
+              className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center cursor-pointer border border-[#5DC9DE] rounded-2xl"
             >
               <img
                 src="/assets/images/oph-community-song-registration-offer.webp"
