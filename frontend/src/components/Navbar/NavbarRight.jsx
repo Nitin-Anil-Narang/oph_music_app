@@ -5,7 +5,7 @@ import { useArtist } from "../../pages/auth/API/ArtistContext";
 import axiosApi from "../../conf/axios";
 
 /** In-repo asset (public/) — avoid /placeholder.svg which is not shipped. */
-const FALLBACK_AVATAR = "/logo.svg";
+const FALLBACK_AVATAR = "/logo.png";
 
 /** Gray circle — always loads; used when remote URL 404s or API missing. */
 const FALLBACK_DATA_URI = `data:image/svg+xml,${encodeURIComponent(

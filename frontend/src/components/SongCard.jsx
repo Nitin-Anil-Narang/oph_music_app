@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import formatDateAndAdjustMonth from "../utils/date";
 
-const DEFAULT_THUMB = "/logo.svg";
+const DEFAULT_THUMB = "/logo.png";
 
 function parseReleaseInstant(raw) {
   if (raw == null || raw === "") return null;

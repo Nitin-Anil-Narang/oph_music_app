@@ -1,6 +1,6 @@
 import React, { createContext, useEffect, useState } from "react";
 export const NavbarContext = createContext();
-import logo from "/logo.svg";
+import logo from "/logo.png";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useArtist } from "../pages/auth/API/ArtistContext";
 
