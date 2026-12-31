@@ -5,10 +5,10 @@ const BookSpot = () => {
   const navigate = useNavigate();
   return (
     <div
-      className="relative pt-10 pb-20 flex text-white min-h-[300px] lg:min-h-[500px]"
+      className="relative pt-10 pb-20 flex text-white h-auto items-center justify-center min-h-[unset] lg:min-h-screen overflow-hidden bg-no-repeat"
       style={{
-        backgroundImage: `linear-gradient(rgb(0 0 0 / 91%) 0%, rgb(150 150 150 / 51%) 30%, rgb(137 137 137 / 0%) 100%), url(/assets/images/bookSpotBg.png)`,
-        backgroundSize: "cover",
+        backgroundImage: `url('/assets/images/bookSpotBg.webp')`,
+        backgroundSize: "100% 100%",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
       }}
@@ -18,7 +18,7 @@ const BookSpot = () => {
       <div className="absolute inset-0" aria-hidden="true" />
 
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-black/50 z-0" />
+      {/* <div className="absolute inset-0 bg-black/50 z-0" /> */}
     </div>
   );
 };

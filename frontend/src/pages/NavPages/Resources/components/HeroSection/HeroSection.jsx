@@ -104,11 +104,13 @@ const HeroSection = ({ onSearch }) => {
 
       {/* relative z-20 max-w-3xl w-full   text-center space-y-6  */}
       {/* Dark overlay with gradient */}
-      {/* <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/60 z-10" /> */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 to-black/60 z-10" />
 
       {/* Background image */}
+
+
       <div
-        className="absolute inset-0 bg-black bg-[url('/assets/images/resources-tutorials-artist-stories-guides.webp')] bg-contain bg-no-repeat bg-center"
+        className="absolute inset-0 bg-[url('/assets/images/resources-banner.webp')] bg-[length:100%_100%] bg-center bg-no-repeat"
         style={{
           backgroundBlendMode: "overlay",
         }}
