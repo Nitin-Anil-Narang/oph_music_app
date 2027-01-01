@@ -30,7 +30,7 @@ const WhatWeProvide = () => {
         loading="lazy"
         decoding="async"
       />
-      <div className="lg:container lg:mx-auto pb-10 grid grid-cols-1 lg:pb-16 lg:grid-cols-2 gap-12 items-center">
+      <div className="lg:container lg:mx-auto lg:pb-10 grid grid-cols-1 lg:pb-16 lg:grid-cols-2 lg:gap-12 items-center">
         {/* Left Content */}
         <div className="space-y-6 mt-8 lg:text-left text-center">
           <h2 className="text-4xl lg:text-5xl font-bold uppercase">
