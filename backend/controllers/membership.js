@@ -8,8 +8,7 @@ const {
   getS3ObjectBuffer,
   s3ObjectExists,
 } = require("../utils");
-const { PDFDocument } = require("pdf-lib");
-const { launchChromiumBrowser } = require("../utils/puppeteerLaunch");
+const { PDFDocument, StandardFonts, rgb } = require("pdf-lib");
 
 const PAGE_WIDTH = 595.5;
 const PAGE_HEIGHT = 842.25;
@@ -280,6 +279,60 @@ function renderHtml(data, overlayOnly = false) {
 </html>`;
 }
 
+async function loadSignatureImage(pdf, signatureSrc) {
+  if (!signatureSrc) return null;
+  let bytes;
+  let mime = "";
+
+  const dataUriMatch = String(signatureSrc).match(
+    /^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/i,
+  );
+  if (dataUriMatch) {
+    mime = dataUriMatch[1].toLowerCase();
+    bytes = Buffer.from(dataUriMatch[2], "base64");
+  } else {
+    const resp = await fetch(signatureSrc, {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!resp.ok) {
+      throw new Error(`Signature fetch failed with HTTP ${resp.status}`);
+    }
+    mime = (resp.headers.get("content-type") || "").toLowerCase();
+    bytes = Buffer.from(await resp.arrayBuffer());
+  }
+
+  if (mime.includes("png")) {
+    return pdf.embedPng(bytes);
+  }
+  if (mime.includes("jpeg") || mime.includes("jpg")) {
+    return pdf.embedJpg(bytes);
+  }
+  // Fallback: try PNG first, then JPEG
+  try {
+    return await pdf.embedPng(bytes);
+  } catch {
+    return await pdf.embedJpg(bytes);
+  }
+}
+
+function fitTextToWidth(text, font, fontSize, maxWidth) {
+  const str = String(text ?? "").replace(/[\r\n]+/g, " ");
+  if (!str || maxWidth <= 0) return "";
+  if (font.widthOfTextAtSize(str, fontSize) <= maxWidth) return str;
+  const ellipsis = "...";
+  let lo = 0;
+  let hi = str.length;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (font.widthOfTextAtSize(str.slice(0, mid) + ellipsis, fontSize) <= maxWidth) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return lo > 0 ? str.slice(0, lo) + ellipsis : "";
+}
+
 async function generatePdf(data) {
   const reference = Buffer.from(TEMPLATE_PDF_BASE64, "base64");
   if (
@@ -289,54 +342,98 @@ async function generatePdf(data) {
     return reference;
   }
 
-  let browser;
-  try {
-    browser = await launchChromiumBrowser({ logPrefix: "[membership] PDF" });
-    const page = await browser.newPage();
-    await page.setContent(renderHtml(data, true), {
-      waitUntil: "load",
-      timeout: 45000,
-    });
-    await page.evaluate(() => {
-      document.querySelectorAll(".oph-membership-signature").forEach((img) => {
-        if (!img.naturalWidth) img.remove();
-      });
-    });
-    const overlayBytes = await page.pdf({
-      preferCSSPageSize: true,
-      omitBackground: true,
-      displayHeaderFooter: false,
-      timeout: 90000,
-    });
+  const pdf = await PDFDocument.load(reference, { updateMetadata: false });
+  const targetPages = pdf.getPages();
+  if (targetPages.length !== PAGE_COUNT) {
+    throw new Error(
+      `Unexpected membership PDF page count (reference: ${targetPages.length})`,
+    );
+  }
 
-    const pdf = await PDFDocument.load(reference, { updateMetadata: false });
-    const overlays = await PDFDocument.load(overlayBytes);
-    const targetPages = pdf.getPages();
-    if (
-      targetPages.length !== PAGE_COUNT ||
-      overlays.getPageCount() !== PAGE_COUNT
-    ) {
-      throw new Error(
-        `Unexpected membership PDF page count (reference: ${targetPages.length}, overlay: ${overlays.getPageCount()})`,
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const inkColor = rgb(30 / 255, 35 / 255, 43 / 255);
+  const baseFontSize = PAGE_WIDTH * 0.0139; // ~8.28pt, matches 1.39cqw
+  const padX = PAGE_WIDTH * 0.0065; // ~3.87pt, matches .65cqw
+
+  let embeddedSignature = null;
+  if (data.signature) {
+    try {
+      embeddedSignature = await loadSignatureImage(pdf, data.signature);
+    } catch (sigErr) {
+      console.warn(
+        "[membership] Could not embed signature image in PDF:",
+        sigErr.message,
       );
     }
+  }
 
-    for (const [index, target] of targetPages.entries()) {
-      if ((index === 0 || !data.signature) && !renderFields(data, index))
+  for (const [index, target] of targetPages.entries()) {
+    const pageFields = data.fields[index] || [];
+    const hasSignature = index > 0 && embeddedSignature;
+    if (pageFields.length === 0 && !hasSignature) continue;
+
+    const { x: cropX, y: cropY, height: cropHeight } = target.getCropBox();
+
+    for (const [, value, box] of pageFields) {
+      if (value == null || value === "" || value === false) continue;
+      const [bx, by, bw, bh] = box;
+
+      if (value === true) {
+        // Draw checkmark (same geometry as SVG path "m3 8 3 3 7-7" in 16x16 viewBox, 74% size)
+        const side = Math.min(bw, bh) * 0.74;
+        const ox = cropX + bx + (bw - side) / 2;
+        const oyTop = cropY + cropHeight - (by + (bh - side) / 2);
+        const s = side / 16;
+        const p1 = { x: ox + 3 * s, y: oyTop - 8 * s };
+        const p2 = { x: ox + 6 * s, y: oyTop - 11 * s };
+        const p3 = { x: ox + 13 * s, y: oyTop - 4 * s };
+        target.drawLine({
+          start: p1,
+          end: p2,
+          thickness: Math.max(1.1, 2 * s),
+          color: inkColor,
+        });
+        target.drawLine({
+          start: p2,
+          end: p3,
+          thickness: Math.max(1.1, 2 * s),
+          color: inkColor,
+        });
         continue;
-      const overlay = await pdf.embedPage(overlays.getPage(index));
-      const { x, y, height } = target.getCropBox();
-      // Align to the top of the original crop box and keep Chromium's point scale.
-      target.drawPage(overlay, { x, y: y + height - overlay.height });
+      }
+
+      const maxTextWidth = bw - 2 * padX;
+      const fitted = fitTextToWidth(value, font, baseFontSize, maxTextWidth);
+      if (!fitted) continue;
+
+      const textX = cropX + bx + padX;
+      const textY =
+        cropY + cropHeight - (by + bh / 2) - baseFontSize * 0.35;
+      target.drawText(fitted, {
+        x: textX,
+        y: textY,
+        size: baseFontSize,
+        font,
+        color: inkColor,
+      });
     }
-    return Buffer.from(await pdf.save({ useObjectStreams: false }));
-  } finally {
-    if (browser) {
-      await browser.close().catch((error) => {
-        console.warn("[membership] Error closing browser:", error.message);
+
+    if (hasSignature) {
+      const [sx, sy, sw, sh] =
+        index === 1 ? [403.2, 403.8, 156.6, 63.6] : ARTIST_SIGNATURE;
+      const dims = embeddedSignature.scaleToFit(sw, sh);
+      const drawX = cropX + sx + (sw - dims.width) / 2;
+      const drawY = cropY + cropHeight - (sy + sh) + (sh - dims.height) / 2;
+      target.drawImage(embeddedSignature, {
+        x: drawX,
+        y: drawY,
+        width: dims.width,
+        height: dims.height,
       });
     }
   }
+
+  return Buffer.from(await pdf.save({ useObjectStreams: false }));
 }
 
 /**
