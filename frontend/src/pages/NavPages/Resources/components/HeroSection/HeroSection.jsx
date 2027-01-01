@@ -44,31 +44,31 @@ const HeroSection = ({ onSearch }) => {
       const allReels = reelsRes.data.data || [];
       const allStories = storiesRes.data.data || [];
       const allLearning = learningRes.data.data || [];
-      
+
       const searchLower = value.toLowerCase().trim();
-      
+
       const filterItems = (items, type) => items.filter(item => {
         // Title match
         const titleMatch = item.title?.toLowerCase().includes(searchLower);
-        
+
         // Artist name match
         const artistMatch = item.artist_name?.toLowerCase().includes(searchLower);
-        
+
         // Credit name match (check if credit_name exists and is not empty)
-        const creditMatch = item.credit_name && 
+        const creditMatch = item.credit_name &&
           item.credit_name.toLowerCase().includes(searchLower);
-        
+
         // Keywords match - split by comma and check each keyword
-        const keywordsMatch = item.keywords && 
+        const keywordsMatch = item.keywords &&
           item.keywords.toLowerCase().split(',').some(keyword => {
             const trimmedKeyword = keyword.trim();
             // Match if search term is contained in keyword OR keyword is contained in search term
             return trimmedKeyword.includes(searchLower) || searchLower.includes(trimmedKeyword);
           });
-        
+
         return titleMatch || artistMatch || creditMatch || keywordsMatch;
       }).map(item => ({ ...item, type }));
-      
+
       const filteredPodcasts = filterItems(allPodcasts, 'podcast');
       const filteredReels = filterItems(allReels, 'reel');
       const filteredStories = filterItems(allStories, 'story');
@@ -80,7 +80,7 @@ const HeroSection = ({ onSearch }) => {
         ...filteredStories,
         ...filteredLearning,
       ];
-      
+
       setSearchResults(combinedResults);
       console.log('Filtered results:', combinedResults);
       setShowDropdown(true);
@@ -110,7 +110,7 @@ const HeroSection = ({ onSearch }) => {
 
 
       <div
-        className="absolute inset-0 bg-[url('/assets/images/resources-banner.webp')] bg-[length:100%_100%] bg-center bg-no-repeat"
+        className="absolute inset-0 bg-[url('/assets/images/resources-banner.webp')]  max-md:bg-[url('/assets/images/resources-mobile.webp')] bg-[length:100%_100%] bg-center bg-no-repeat"
         style={{
           backgroundBlendMode: "overlay",
         }}

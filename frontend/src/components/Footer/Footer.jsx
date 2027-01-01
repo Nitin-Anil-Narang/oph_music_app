@@ -126,7 +126,7 @@ function Footer({ className = "" }) {
 
           <div className="flex justify-center sm:justify-end gap-3 pt-2 sm:pt-0">
             <a
-            target="_blank"
+              target="_blank"
               href="https://www.facebook.com/people/OPH-Community/61565246175090/"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
@@ -140,14 +140,15 @@ function Footer({ className = "" }) {
             >
               <AiFillInstagram size={24} />
             </a>
-            <a
+            {/* <a
               href="/linkedin"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaLinkedin size={24} />
-            </a>
+            </a> */}
             <a
-              href="/whatsapp"
+              target="_blank"
+              href="https://api.whatsapp.com/message/XPCL4I2CVIPND1?autoload=1&app_absent=0"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaWhatsapp size={24} />
