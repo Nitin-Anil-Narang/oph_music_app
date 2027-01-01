@@ -339,6 +339,111 @@ async function generatePdf(data) {
   }
 }
 
+/**
+ * Load artist, professional, and documentation records and build membership PDF payload.
+ */
+async function fetchMembershipData(ophid) {
+  const [artist, artistProf, artistDoc] = await Promise.all([
+    personal_details.getFullPersonalDetails(ophid),
+    prof_details.getProfessionalByOphId(ophid),
+    docs.getDocumentationDetailsByOphId(ophid),
+  ]);
+
+  if (!artist?.length) {
+    return { errorStatus: 404, errorMessage: "Artist not found" };
+  }
+  if (!artistProf?.length) {
+    return { errorStatus: 404, errorMessage: "Professional details not found" };
+  }
+  if (!artistDoc?.length) {
+    return { errorStatus: 404, errorMessage: "Documentation details not found" };
+  }
+
+  // Handle both createdAt (old) and created_at (new) column names
+  const createdDate = artist[0]?.created_at || artist[0]?.createdAt;
+  const date = createdDate ? new Date(createdDate) : new Date();
+  const formattedDate = Number.isNaN(date.valueOf())
+    ? ""
+    : date.toISOString().slice(0, 10);
+
+  // Professional experience: DB stores years and months separately (see CreateProfile form).
+  // Legacy rows may only have total months in experience_monthly (>= 12).
+  const profRow = artistProf[0];
+  const expMoRaw = profRow?.ExperienceMonthly ?? profRow?.experience_monthly;
+  const expYrRaw = profRow?.ExperienceYearly ?? profRow?.experience_yearly;
+  let expMoNum = expMoRaw != null && expMoRaw !== "" ? Number(expMoRaw) : NaN;
+  let expYrNum = expYrRaw != null && expYrRaw !== "" ? Number(expYrRaw) : NaN;
+  if (
+    (!Number.isFinite(expYrNum) || expYrNum === 0) &&
+    Number.isFinite(expMoNum) &&
+    expMoNum >= 12
+  ) {
+    expYrNum = Math.floor(expMoNum / 12);
+    expMoNum = expMoNum % 12;
+  }
+  if (!Number.isFinite(expYrNum)) expYrNum = 0;
+  const experienceMonthlyDisplay = Number.isFinite(expMoNum)
+    ? String(Math.trunc(expMoNum))
+    : "N/A";
+  const experienceYearlyDisplay = String(Math.trunc(expYrNum));
+
+  const data = membershipFields(
+    artist[0],
+    artistProf[0],
+    artistDoc[0],
+    formattedDate,
+    {
+      monthly: experienceMonthlyDisplay,
+      yearly: experienceYearlyDisplay,
+    },
+  );
+
+  const safeName =
+    (artist[0].full_name && String(artist[0].full_name)) ||
+    ophid ||
+    "membership";
+  const fileName = `${safeName.replace(/[^\w.-]+/g, "_")}.pdf`;
+  const key = `pdfs/${fileName}`;
+
+  return { data, fileName, key };
+}
+
+/**
+ * Generate the membership PDF buffer and upload it to S3 (with retries).
+ */
+async function generateAndUploadMembershipPdf(payload) {
+  const { data, fileName, key } = payload;
+  const pdfBuffer = await generatePdf(data);
+
+  if (!process.env.S3_BUCKET) {
+    return { pdfBuffer, fileName, key, s3Url: null };
+  }
+
+  const file = {
+    originalname: fileName,
+    buffer: pdfBuffer,
+    mimetype: "application/pdf",
+  };
+
+  let lastError;
+  for (let uploadAttempt = 1; uploadAttempt <= 3; uploadAttempt++) {
+    try {
+      const s3Url = await uploadToS3Form(file, "pdfs");
+      return { pdfBuffer, fileName, key, s3Url };
+    } catch (uploadErr) {
+      lastError = uploadErr;
+      if (uploadAttempt < 3) {
+        console.warn(
+          `[membership] S3 upload attempt ${uploadAttempt} failed, retrying:`,
+          uploadErr.message,
+        );
+        await new Promise((r) => setTimeout(r, 1000 * uploadAttempt));
+      }
+    }
+  }
+  throw lastError;
+}
+
 const membershipForm = async (req, res) => {
   try {
     const { ophid } = req.query;
@@ -346,63 +451,12 @@ const membershipForm = async (req, res) => {
       return res.status(400).send("Missing ophid parameter");
     }
 
-    const [artist, artistProf, artistDoc] = await Promise.all([
-      personal_details.getFullPersonalDetails(ophid),
-      prof_details.getProfessionalByOphId(ophid),
-      docs.getDocumentationDetailsByOphId(ophid),
-    ]);
-
-    if (!artist?.length) {
-      return res.status(404).send("Artist not found");
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res.status(payload.errorStatus).send(payload.errorMessage);
     }
 
-    if (!artistProf?.length) {
-      return res.status(404).send("Professional details not found");
-    }
-
-    if (!artistDoc?.length) {
-      return res.status(404).send("Documentation details not found");
-    }
-
-    // Handle both createdAt (old) and created_at (new) column names
-    const createdDate = artist[0]?.created_at || artist[0]?.createdAt;
-    const date = createdDate ? new Date(createdDate) : new Date();
-    const formattedDate = Number.isNaN(date.valueOf())
-      ? ""
-      : date.toISOString().slice(0, 10);
-
-    // Professional experience: DB stores years and months separately (see CreateProfile form).
-    // Legacy rows may only have total months in experience_monthly (>= 12).
-    const profRow = artistProf[0];
-    const expMoRaw = profRow?.ExperienceMonthly ?? profRow?.experience_monthly;
-    const expYrRaw = profRow?.ExperienceYearly ?? profRow?.experience_yearly;
-    let expMoNum = expMoRaw != null && expMoRaw !== "" ? Number(expMoRaw) : NaN;
-    let expYrNum = expYrRaw != null && expYrRaw !== "" ? Number(expYrRaw) : NaN;
-    if (
-      (!Number.isFinite(expYrNum) || expYrNum === 0) &&
-      Number.isFinite(expMoNum) &&
-      expMoNum >= 12
-    ) {
-      expYrNum = Math.floor(expMoNum / 12);
-      expMoNum = expMoNum % 12;
-    }
-    if (!Number.isFinite(expYrNum)) expYrNum = 0;
-    const experienceMonthlyDisplay = Number.isFinite(expMoNum)
-      ? String(Math.trunc(expMoNum))
-      : "N/A";
-    const experienceYearlyDisplay = String(Math.trunc(expYrNum));
-
-    const data = membershipFields(
-      artist[0],
-      artistProf[0],
-      artistDoc[0],
-      formattedDate,
-      {
-        monthly: experienceMonthlyDisplay,
-        yearly: experienceYearlyDisplay,
-      },
-    );
-    const html = renderHtml(data);
+    const html = renderHtml(payload.data);
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     res.status(200).send(html);
 
@@ -415,43 +469,9 @@ const membershipForm = async (req, res) => {
       }
 
       const MAX_RETRIES = 2;
-      const generateAndUploadPdf = async () => {
-        const pdfBuffer = await generatePdf(data);
-        const safeName =
-          (artist[0].full_name && String(artist[0].full_name)) ||
-          ophid ||
-          "membership";
-        const fileName = `${safeName.replace(/[^\w.-]+/g, "_")}.pdf`;
-
-        const file = {
-          originalname: fileName,
-          buffer: pdfBuffer,
-          mimetype: "application/pdf",
-        };
-
-        // Retry S3 upload up to 3 times (transient network/S3 errors)
-        let lastError;
-        for (let uploadAttempt = 1; uploadAttempt <= 3; uploadAttempt++) {
-          try {
-            const s3Url = await uploadToS3Form(file, "pdfs");
-            return s3Url;
-          } catch (uploadErr) {
-            lastError = uploadErr;
-            if (uploadAttempt < 3) {
-              console.warn(
-                `[membership] S3 upload attempt ${uploadAttempt} failed, retrying:`,
-                uploadErr.message,
-              );
-              await new Promise((r) => setTimeout(r, 1000 * uploadAttempt));
-            }
-          }
-        }
-        throw lastError;
-      };
-
       for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
         try {
-          const s3Url = await generateAndUploadPdf();
+          const { s3Url } = await generateAndUploadMembershipPdf(payload);
           console.log(
             `[membership] PDF uploaded successfully: ${s3Url} (ophid=${ophid})`,
           );
@@ -551,11 +571,24 @@ const getPdfDownloadUrl = async (req, res) => {
       }
     }
 
-    return res.status(404).json({
-      success: false,
-      message:
-        "Membership PDF not found in storage for this artist (tried common name variants).",
-    });
+    // Not found in S3: generate on-demand and upload to S3
+    if (!process.env.S3_BUCKET) {
+      return res.status(500).json({
+        success: false,
+        message: "S3_BUCKET is not configured to store generated PDF",
+      });
+    }
+
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res
+        .status(payload.errorStatus)
+        .json({ success: false, message: payload.errorMessage });
+    }
+
+    const { key } = await generateAndUploadMembershipPdf(payload);
+    const url = getPresignedDownloadUrl(key, 900);
+    return res.json({ success: true, url });
   } catch (error) {
     console.error("[membership] getPdfDownloadUrl error:", error);
     res.status(500).json({
@@ -606,11 +639,21 @@ const downloadMembershipPdf = async (req, res) => {
       }
     }
 
-    return res.status(404).json({
-      success: false,
-      message:
-        "Membership PDF not found in storage (tried full name, first name, stage name, and OPH ID filenames). Generate it via the membership form or upload to pdfs/…",
-    });
+    // Not found in S3: generate on-demand, upload to S3 if configured, and stream response
+    const payload = await fetchMembershipData(ophid);
+    if (payload.errorStatus) {
+      return res
+        .status(payload.errorStatus)
+        .json({ success: false, message: payload.errorMessage });
+    }
+
+    const { pdfBuffer, fileName } = await generateAndUploadMembershipPdf(payload);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${fileName.replace(/"/g, "")}"`,
+    );
+    return res.send(pdfBuffer);
   } catch (error) {
     console.error("[membership] downloadMembershipPdf error:", error);
     res.status(500).json({
