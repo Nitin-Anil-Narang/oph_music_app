@@ -5,7 +5,7 @@ const MusicTasteSection = () => {
   const navigate = useNavigate();
   return (
     <div className="bg-black pt-[16px] lg:pt-16 pb-[16px] lg:pb-16">
-      <div className="mx-auto px-[12px] lg:px-8" style={{ maxWidth: "135rem" }}>
+      <div className="mx-auto px-[8px] lg:px-8" style={{ maxWidth: "135rem" }}>
         {/* Desktop Layout */}
         <div
 
@@ -47,11 +47,18 @@ const MusicTasteSection = () => {
               }}
               className="w-full h-64 overflow-hidden relative bg-black flex items-center justify-center cursor-pointer border border-[#5DC9DE] rounded-2xl"
             >
-              <img
-                src="/assets/images/oph-community-song-registration-offer.webp"
-                alt="Independent artists platform"
-                className="w-full h-full object-center"
-              />
+              <picture className="block w-full">
+                <source
+                  media="(max-width: 767px)"
+                  srcSet="/assets/images/oph-community-song-registration-offer-mobile.webp"
+                />
+
+                <img
+                  src="/assets/images/oph-community-song-registration-offer.webp"
+                  alt="Independent artists platform"
+                  className="block w-full h-auto object-contain"
+                />
+              </picture>
             </div>
           </div>
         </div>
