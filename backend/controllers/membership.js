@@ -70,9 +70,16 @@ function membershipFields(
   date,
   experience,
 ) {
+  const planningType = String(
+    professional.SongsPlanningType ?? professional.songs_planning_type ?? "",
+  )
+    .trim()
+    .toLowerCase();
+  const planningCount =
+    professional.SongsPlanningCount ?? professional.songs_planning_count;
   const plans = ["monthly", "quarterly", "yearly"].map((period) =>
-    professional.SongsPlanningType === period
-      ? (professional.SongsPlanningCount ?? "N/A")
+    planningType === period && planningCount != null && planningCount !== ""
+      ? planningCount
       : "N/A",
   );
   const photoFiles = photoNames(professional.PhotoURLs);
