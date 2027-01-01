@@ -114,7 +114,7 @@ function PreviousEventSection() {
 
           {previousEvents &&
             previousEvents.length > 0 &&
-            previousEvents.slice(0, 3).map((event, index) => (
+            previousEvents.map((event, index) => (
               <div
                 key={event.id ?? index}
                 onClick={() => navigate(`/events/${event.id}`)}

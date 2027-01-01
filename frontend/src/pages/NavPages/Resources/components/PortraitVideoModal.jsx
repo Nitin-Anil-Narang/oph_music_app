@@ -31,7 +31,7 @@ export default function PortraitVideoModal({
       onClick={onClose}
     >
       <div
-        className="relative bg-black rounded-lg shadow-2xl w-full max-w-[360px] aspect-[9/16] mx-auto"
+        className="relative bg-black rounded-lg shadow-2xl w-full max-w-[360px] aspect-[9/16] mx-auto border-2 border-[#5DC9DE]"
         onClick={(e) => e.stopPropagation()}
       >
         <button

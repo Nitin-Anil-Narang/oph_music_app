@@ -182,7 +182,7 @@ function SuccessSlider({ searchText, title, onDataLoaded }) {
           </h2>
         ) : (
           <h1 className="text-2xl md:text-5xl font-bold text-center mb-10 leading-tight uppercase mt-4">
-            Your Music Room
+            Your <span className="lg:text-[#5DC9DE]">Music Room</span> 
           </h1>
         )}
       </div>

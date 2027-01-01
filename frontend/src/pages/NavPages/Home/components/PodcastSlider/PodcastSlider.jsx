@@ -1,5 +1,5 @@
 "use strict";
-import React, { useEffect, useState, useRef, useMemo } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef, useMemo } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -13,6 +13,25 @@ import toast from "react-hot-toast";
 import CustomVideoPlayer from "../../../../../components/CustomVideoPlayer/CustomVideoPlayer";
 
 
+// Renders its children only in the real slide, never in react-slick's clones
+function RealSlideOnly({ poster, children }) {
+  const wrapperRef = useRef(null);
+  const [isReal, setIsReal] = useState(false);
+
+  useLayoutEffect(() => {
+    setIsReal(!wrapperRef.current.closest(".slick-cloned"));
+  }, []);
+
+  return (
+    <div ref={wrapperRef} className="w-full aspect-[16/9]">
+      {isReal ? children : (
+        <img src={poster} alt="" className="w-full h-full object-cover rounded-xl" />
+      )}
+    </div>
+  );
+}
+
+
 function PodcastSlider({ searchText, title, onDataLoaded }) {
   const navigate = useNavigate();
   const [isDragging, setIsDragging] = useState(false);
@@ -23,6 +42,7 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
   const wasPlayingBeforeSeek = useRef(false);
   const [allPodcasts, setAllPodcasts] = useState([]);
   const hasAutoPlayed = useRef({}); // Track which videos have auto-played
+  const [openedVideos, setOpenedVideos] = useState({});
 
   const sliderRef = useRef(null);
 
@@ -36,6 +56,12 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
       sliderRef.current.slickPlay();
     }
   }, [playingIndex]);
+
+  useEffect(() => {
+    setOpenedVideos({});
+    setPlayingIndex(null);
+    hasAutoPlayed.current = {};
+  }, [searchText]);
 
   useEffect(() => {
     const fetchPodcasts = async () => {
@@ -82,94 +108,33 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
     return `${views}+ Listeners`;
   };
 
+
+  const pauseVideos = (exceptIndex) => {
+    videoRefs.current.forEach((ref, idx) => {
+      if (!ref || idx === exceptIndex) return;
+      if (ref.pause) ref.pause();
+      else ref.videoElement?.pause();
+    });
+  };
+
   const handlePlayPauseVideo = (index) => {
     if (isDragging) return;
-
-    setIsPlayButtonClicked(true);
-
-    // Pause all other videos first
-    videoRefs.current.forEach((videoRef, idx) => {
-      if (videoRef && idx !== index) {
-        if (videoRef.pause) {
-          videoRef.pause();
-        } else if (videoRef.videoElement && videoRef.videoElement.pause) {
-          videoRef.videoElement.pause();
-        }
-        if (
-          videoRef.videoElement &&
-          videoRef.videoElement.currentTime !== undefined
-        ) {
-          videoRef.videoElement.currentTime = 0;
-        }
-        // Reset auto-play flag for other videos
-        hasAutoPlayed.current[idx] = false;
-      }
-    });
-
-    // Reset auto-play flag for the current video if it was already playing
-    if (playingIndex === index && videoRefs.current[index]) {
-      const currentVideo = videoRefs.current[index];
-      if (currentVideo && !currentVideo.paused) {
-        // Video is already playing, just toggle pause
-        currentVideo.pause();
-        setPlayingIndex(null);
-        setIsPlayButtonClicked(false);
-        return;
-      }
-    }
-
+    pauseVideos(index);
+    setOpenedVideos((prev) => ({ ...prev, [index]: true }));
     setPlayingIndex(index);
-
-    // Reset the flag after a short delay (play will be handled by ref callback)
-    setTimeout(() => {
-      setIsPlayButtonClicked(false);
-    }, 200);
   };
 
   const handleVideoPlay = (index) => {
+    pauseVideos(index);
     setPlayingIndex(index);
-
-    // Pause slider autoplay
-    sliderRef.current?.slickPause();
-
-    if (!isPlayButtonClicked) {
-      // Pause all other videos
-      videoRefs.current.forEach((videoRef, idx) => {
-        if (videoRef && idx !== index) {
-          const video = videoRef.videoElement || videoRef;
-
-          if (video && video.pause) {
-            video.pause();
-
-            if (video.currentTime !== undefined) {
-              video.currentTime = 0;
-            }
-          }
-        }
-      });
-    }
   };
 
   const handleVideoPause = (index) => {
-    setPlayingIndex((currentIndex) =>
-      currentIndex === index ? null : currentIndex
-    );
-
-    hasAutoPlayed.current[index] = false;
+    setPlayingIndex((current) => (current === index ? null : current));
   };
 
   const stopAllVideos = () => {
-    videoRefs.current.forEach((videoRef, idx) => {
-      if (videoRef) {
-        if (videoRef.pause) {
-          videoRef.pause();
-        } else if (videoRef.videoElement && videoRef.videoElement.pause) {
-          videoRef.videoElement.pause();
-        }
-        // Reset auto-play flag
-        hasAutoPlayed.current[idx] = false;
-      }
-    });
+    pauseVideos();
     setPlayingIndex(null);
   };
 
@@ -316,30 +281,30 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
           <Slider ref={sliderRef} {...settings}>
             {filteredPodcasts.map((podcast, index) => (
               <div key={index} className="px-1 sm:px-2 lg:px-4 w-full">
-                <div className="rounded-xl overflow-hidden relative">
-                  {playingIndex === index ? (
-                    <CustomVideoPlayer
-                      ref={(el) => {
-                        videoRefs.current[index] = el;
-                        // Auto-play when ref is set and component is ready (only once)
-                        if (el && el.play && !hasAutoPlayed.current[index]) {
-                          hasAutoPlayed.current[index] = true;
-                          setTimeout(() => {
-                            if (el && el.play && playingIndex === index) {
-                              el.play().catch((err) => {
-                                console.error("Auto-play error:", err);
-                              });
-                            }
-                          }, 150);
-                        }
-                      }}
-                      src={podcast.video_url}
-                      poster={podcast.thumbnail_url}
-                      className="w-full aspect-[16/9] rounded-xl"
-                      pauseOtherVideos={true}
-                      onPlay={() => handleVideoPlay(index)}
-                      onPause={() => handleVideoPause(index)}
-                    />
+                <div
+                  className={`rounded-xl overflow-hidden relative border-2 ${playingIndex === index ? "border-[#5DC9DE]" : "border-transparent"
+                    }`}
+                >
+                  {openedVideos[index] ? (
+                    <RealSlideOnly poster={podcast.thumbnail_url}>
+                      <CustomVideoPlayer
+                        ref={(el) => {
+                          videoRefs.current[index] = el;
+                          if (el?.play && !hasAutoPlayed.current[index]) {
+                            hasAutoPlayed.current[index] = true;
+                            setTimeout(() => {
+                              el.play()?.catch((err) => console.error("Auto-play error:", err));
+                            }, 150);
+                          }
+                        }}
+                        src={podcast.video_url}
+                        poster={podcast.thumbnail_url}
+                        className="w-full aspect-[16/9] rounded-xl"
+                        pauseOtherVideos={true}
+                        onPlay={() => handleVideoPlay(index)}
+                        onPause={() => handleVideoPause(index)}
+                      />
+                    </RealSlideOnly>
                   ) : (
                     <div className="relative cursor-pointer overflow-hidden">
                       <div className="w-full aspect-[16/9]">
@@ -354,7 +319,14 @@ function PodcastSlider({ searchText, title, onDataLoaded }) {
                       </div>
                       <div
                         className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50"
-                        onClick={() => handlePlayPauseVideo(index)}
+                        onClick={(e) => {
+                          const slide = e.currentTarget.closest(".slick-slide");
+                          if (settings.centerMode && !slide.classList.contains("slick-center")) {
+                            sliderRef.current.slickGoTo(index);
+                            return;
+                          }
+                          handlePlayPauseVideo(index);
+                        }}
                       >
                         <img
                           src={PlayButton}
