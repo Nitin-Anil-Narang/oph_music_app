@@ -25,7 +25,7 @@ function HeroSection() {
         playsInline
         preload="auto"
         poster="/assets/images/video-poster.webp"
-        className="absolute inset-0 w-full h-full object-cover z-0"
+        className="absolute inset-0 w-full h-full object-cover object-[80%_center] md:object-[60%_center] z-0"
       >
         <source
           src="/assets/videos/home-hero-video.mp4"

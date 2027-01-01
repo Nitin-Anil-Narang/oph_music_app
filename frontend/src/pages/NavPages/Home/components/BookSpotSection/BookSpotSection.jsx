@@ -6,21 +6,34 @@ const BookSpot = () => {
   const navigate = useNavigate();
   return (
     <div
-      className="
-    relative pt-10 pb-20 flex text-white h-auto items-center justify-center
-    min-h-screen overflow-hidden bg-no-repeat cursor-pointer
-    bg-[url('/assets/images/bookSpotBg.webp')]
-    max-md:bg-[url('/assets/images/bookSpotBg-mobile.webp')]
-    bg-[length:100%_100%] bg-center
-  "
       onClick={() => navigate("/auth/signup")}
-      aria-label="Networking Collaboration Platform"
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          navigate("/auth/signup");
+        }
+      }}
+      className="relative w-full min-h-screen h-auto overflow-hidden flex items-center justify-center cursor-pointer pt-10 pb-20"
     >
-      {/* Background Image */}
-      <div className="absolute inset-0" aria-hidden="true" />
+      <picture className="block w-full h-full">
+        <source
+          media="(max-width: 767px)"
+          srcSet="/assets/images/bookSpotBg-mobile.webp"
+        />
 
-      {/* Gradient Overlay */}
-      {/* <div className="absolute inset-0 bg-black/50 z-0" /> */}
+        <img
+          src="/assets/images/bookSpotBg.webp"
+          alt="Networking Collaboration Platform"
+          className="block w-full h-auto min-h-screen object-fill"
+        />
+      </picture>
+
+      {/* Content */}
+      <div className="absolute inset-0 z-10 flex items-center justify-center text-white">
+        {/* Your content here */}
+      </div>
     </div>
   );
 };
