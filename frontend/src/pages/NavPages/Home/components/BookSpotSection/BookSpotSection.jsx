@@ -6,14 +6,14 @@ const BookSpot = () => {
   const navigate = useNavigate();
   return (
     <div
-      className="relative pt-10 pb-20 flex text-white h-auto items-center justify-center min-h-screen overflow-hidden bg-no-repeat cursor-pointer "
+      className="
+    relative pt-10 pb-20 flex text-white h-auto items-center justify-center
+    min-h-screen overflow-hidden bg-no-repeat cursor-pointer
+    bg-[url('/assets/images/bookSpotBg.webp')]
+    max-md:bg-[url('/assets/images/bookSpotBg-mobile.webp')]
+    bg-[length:100%_100%] bg-center
+  "
       onClick={() => navigate("/auth/signup")}
-      style={{
-        backgroundImage: `url('/assets/images/bookSpotBg.webp')`,
-        backgroundSize: "100% 100%",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-      }}
       aria-label="Networking Collaboration Platform"
     >
       {/* Background Image */}

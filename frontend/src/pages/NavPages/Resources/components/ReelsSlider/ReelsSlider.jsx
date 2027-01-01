@@ -177,7 +177,7 @@ function ReelsSlider({ searchText, title, onDataLoaded }) {
           </h2>
         ) : (
           <h1 className="text-2xl md:text-5xl font-bold text-center mb-10 leading-tight uppercase mt-4">
-            The Untold Stories
+            The <span className="lg:text-[#5DC9DE]">Untold Stories</span> 
           </h1>
         )}
       </div>

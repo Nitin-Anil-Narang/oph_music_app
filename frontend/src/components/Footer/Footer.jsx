@@ -1,9 +1,10 @@
 import React from "react";
-import { Link,useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaFacebook, FaSpotify, FaApple } from "react-icons/fa6";
 import { AiFillInstagram } from "react-icons/ai";
 import { FaLinkedin } from "react-icons/fa";
 import { BsTwitterX } from "react-icons/bs";
+import { FaWhatsapp } from "react-icons/fa";
 
 function Footer({ className = "" }) {
   const navigate = useNavigate();
@@ -57,7 +58,7 @@ function Footer({ className = "" }) {
             </li>
             <li>
               <a href="/find-your-collaborator" className="hover:text-gray-300">
-               Discover
+                Discover
               </a>
             </li>
             <li>
@@ -125,13 +126,16 @@ function Footer({ className = "" }) {
 
           <div className="flex justify-center sm:justify-end gap-3 pt-2 sm:pt-0">
             <a
-              href="/facebook"
+            target="_blank"
+              href="https://www.facebook.com/people/OPH-Community/61565246175090/"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaFacebook size={24} />
             </a>
+
             <a
-              href="/instagram"
+              target="_blank"
+              href="https://www.instagram.com/ophcommunity?fqnt=MTh1c3VpbGZ4ajFrNA%3D%3D"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <AiFillInstagram size={24} />
@@ -143,6 +147,12 @@ function Footer({ className = "" }) {
               <FaLinkedin size={24} />
             </a>
             <a
+              href="/whatsapp"
+              className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <FaWhatsapp size={24} />
+            </a>
+            {/* <a
               href="/spotify"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
@@ -153,7 +163,7 @@ function Footer({ className = "" }) {
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaApple size={24} />
-            </a>
+            </a> */}
           </div>
         </div>
       </div>

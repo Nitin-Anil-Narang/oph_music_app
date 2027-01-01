@@ -380,9 +380,9 @@ const ArtistSlider = ({
       </div>
     );
   }
-
+// toppicks-section xl:px-16 pt-[30px] pt-20 pb-14 bg-black z-20 relative text-white lg:px-10 px-[16px]
   return (
-    <div className="bg-black relative px-[12px] lg:px-16 text-white py-[20px] lg:py-10 w-full">
+    <div className="bg-black relative px-[16px] lg:px-10 text-white py-[20px] lg:py-10 w-full">
       <img
         src={MusicBg}
         className="absolute sm:h-[500px] object-cover w-full -top-[150px] sm:-top-[20px] z-0"
@@ -393,7 +393,7 @@ const ArtistSlider = ({
         className="absolute h-[600px] object-cover left-[0] -top-[150px] z-0"
         alt=""
       />
-      <div className="relative lg:container lg:mx-auto">
+      <div className="relative">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row justify-between items-center sm:items-start mb-8 sm:mb-16">
           <div className="text-left px-3 p-0 lg:max-w-6xl">

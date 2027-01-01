@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaFacebook, FaSpotify, FaApple } from "react-icons/fa6";
 import { AiFillInstagram } from "react-icons/ai";
 import { FaLinkedin } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
 
 function Footer() {
   const navigate = useNavigate();
@@ -125,14 +126,16 @@ function Footer() {
 
           <div className="flex justify-center gap-3 sm:mt-0 mb-4">
             <a
-              href="/facebook"
+              target="_blank"
+              href="https://www.facebook.com/people/OPH-Community/61565246175090/"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaFacebook size={24} />
             </a>
 
             <a
-              href="/instagram"
+              target="_blank"
+              href="https://www.instagram.com/ophcommunity?fqnt=MTh1c3VpbGZ4ajFrNA%3D%3D"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <AiFillInstagram size={24} />
@@ -144,8 +147,14 @@ function Footer() {
             >
               <FaLinkedin size={24} />
             </a>
-
             <a
+              href="/linkedin"
+              className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
+            >
+              <FaWhatsapp  size={24} />
+            </a>
+
+            {/* <a
               href="/spotify"
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
@@ -157,7 +166,7 @@ function Footer() {
               className="p-2 rounded-full bg-gray-700 hover:bg-gray-600 transition-colors"
             >
               <FaApple size={24} />
-            </a>
+            </a> */}
           </div>
         </div>
       </div>

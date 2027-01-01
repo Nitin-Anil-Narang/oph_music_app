@@ -358,7 +358,7 @@ const MusicPlayerProfile2 = ({
     <div className="toppicks-section xl:px-16 pt-[30px] pt-20 pb-14 bg-black z-20 relative text-white lg:px-10 px-[16px]">
       <div className="mx-auto">
         <div className="flex flex-col">
-          <h2 className="text-4xl font-bold text-left mb-2">
+          <h2 className="text-4xl font-black text-left mb-2 uppercase">
             <span className="lg:text-[#5DC9DE]">Meet the Artists </span>
             Making Their Mark
           </h2>
