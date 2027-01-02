@@ -307,6 +307,7 @@ export default function TVPublishing() {
                     });
                   }}
                 />
+                <div className = "min-h-[8px]"/>
                 <span
                   className={`mt-[10px] px-4  py-1 rounded-full text-sm border ${getStatusColor(
                     selectedContent?.status,

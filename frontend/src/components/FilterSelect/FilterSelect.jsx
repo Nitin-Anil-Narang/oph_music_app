@@ -66,7 +66,7 @@ const FilterSelect = ({
   };
 
   return (
-    <div ref={btnRef} className="relative w-full !mb-[16px]">
+    <div ref={btnRef} className="relative w-full">
       <button
         type="button"
         aria-label={ariaLabel}
