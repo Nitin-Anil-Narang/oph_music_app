@@ -28,7 +28,11 @@ function HeroSection() {
         className="absolute inset-0 w-full h-full object-cover object-[80%_center] md:object-[60%_center] z-0"
       >
         <source
-          src="/assets/videos/home-hero-video.mp4"
+          src={
+            window.innerWidth <= 767
+              ? "/assets/videos/home-hero-video-mobile.mp4"
+              : "/assets/videos/home-hero-video.mp4"
+          }
           type="video/mp4"
         />
         Your browser does not support the video tag.
