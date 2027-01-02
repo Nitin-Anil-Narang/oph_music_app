@@ -63,7 +63,7 @@ const CustomVideoPlayer = forwardRef(
 
     const exitAnyNativeFullscreen = () => {
       const video = videoRef.current;
-      document.exitFullscreen?.().catch(() => {});
+      document.exitFullscreen?.().catch(() => { });
       document.webkitExitFullscreen?.();
       document.msExitFullscreen?.();
       video?.webkitExitFullscreen?.();
@@ -192,6 +192,8 @@ const CustomVideoPlayer = forwardRef(
 
     // Handle play/pause
     const togglePlayPause = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       const video = videoRef.current;
       if (!video) return;
 
@@ -318,7 +320,7 @@ const CustomVideoPlayer = forwardRef(
       if (!api?.lock) return;
       const primary = mode === "portrait" ? "portrait-primary" : "landscape-primary";
       const fallback = mode === "portrait" ? "portrait" : "landscape";
-      api.lock(primary).catch(() => api.lock(fallback).catch(() => {}));
+      api.lock(primary).catch(() => api.lock(fallback).catch(() => { }));
     };
 
     const tryUnlockOrientation = () => {
@@ -506,28 +508,27 @@ const CustomVideoPlayer = forwardRef(
 
     const fullscreenStyle = isCssFullscreen
       ? {
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          width: "100vw",
-          height: "100dvh",
-          maxWidth: "none",
-          maxHeight: "none",
-          zIndex: 2147483646,
-          background: "#000",
-          transform: "none",
-          borderRadius: 0,
-        }
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: "100vw",
+        height: "100dvh",
+        maxWidth: "none",
+        maxHeight: "none",
+        zIndex: 2147483646,
+        background: "#000",
+        transform: "none",
+        borderRadius: 0,
+      }
       : undefined;
 
     const playerNode = (
       <div
         ref={containerRef}
-        className={`relative group ${className} ${
-          isCssFullscreen ? "bg-black flex items-center justify-center oph-portrait-video-fs" : ""
-        }`}
+        className={`relative group ${className} ${isCssFullscreen ? "bg-black flex items-center justify-center oph-portrait-video-fs" : ""
+          }`}
         style={fullscreenStyle}
         onMouseMove={resetControlsTimeout}
         onMouseLeave={() => {
@@ -542,11 +543,10 @@ const CustomVideoPlayer = forwardRef(
           id={id}
           src={src}
           poster={poster}
-          className={`w-full h-full ${
-            orientation === "portrait" && videoIsLandscape
+          className={`w-full h-full ${orientation === "portrait" && videoIsLandscape
               ? "object-cover"
               : "object-contain"
-          }`}
+            }`}
           onContextMenu={handleContextMenu}
           onClick={handleVideoClick}
           onPlay={(e) => {
@@ -576,7 +576,7 @@ const CustomVideoPlayer = forwardRef(
           onSeeked={(e) => {
             // Only resume if not dragging (dragging handles its own resume)
             if (!isDragging && wasPlayingBeforeSeek.current && e.target.paused) {
-              e.target.play().catch(() => {});
+              e.target.play().catch(() => { });
             }
           }}
           autoPlay={autoPlay}
@@ -598,11 +598,10 @@ const CustomVideoPlayer = forwardRef(
               onClick={(e) => {
                 togglePlayPause(e);
               }}
-              className={`z-30 transition-opacity ${
-                playOverlayVariant === "purple"
+              className={`z-30 transition-opacity ${playOverlayVariant === "purple"
                   ? "rounded-full bg-[#6F4FA0] p-5 sm:p-6 shadow-lg hover:bg-purple-500 hover:opacity-95"
                   : "hover:opacity-80"
-              }`}
+                }`}
               aria-label="Play video"
             >
               {playOverlayVariant === "purple" ? (
@@ -620,9 +619,8 @@ const CustomVideoPlayer = forwardRef(
 
         {/* Custom Controls */}
         <div
-          className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300 z-[60] ${
-            showControls ? "opacity-100" : "opacity-0"
-          }`}
+          className={`absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-300 z-[60] ${showControls ? "opacity-100" : "opacity-0"
+            }`}
         >
           {/* Progress Bar */}
           <div
