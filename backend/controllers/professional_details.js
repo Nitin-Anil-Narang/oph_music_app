@@ -50,6 +50,10 @@ const determineNextStepAfterProfessional = (applicationStatus) => {
 };
 
 const insertProfessionalDetails = async (req, res) => {
+
+  console.log(req.body);
+  console.log("Files received", req.files);
+
   try {
     const {
       OPH_ID,
@@ -77,16 +81,30 @@ const insertProfessionalDetails = async (req, res) => {
       });
     }
 
-    const photoFiles = req.files?.photos || [];
+
 
     let videoFinalURL = null;
     let allPhotoURLs = [];
 
     // Video: client uploads via presigned PUT; server stores final S3 URL in VideoURL
-    const videoFromBody = VideoURL && String(VideoURL).trim();
-    if (videoFromBody) {
-      videoFinalURL = videoFromBody;
+    // const videoFromBody = VideoURL && String(VideoURL).trim();
+    // if (videoFromBody) {
+    //   videoFinalURL = videoFromBody;
+    // }
+    // Video upload logic
+    const videoFile = req.files?.video?.[0];
+
+    if (videoFile) {
+      videoFinalURL = await uploadToS3(
+        videoFile,
+        `allUsers/${OPH_ID}/videos`
+      );
+    } else if (VideoURL && String(VideoURL).trim()) {
+      // Keep existing URL if no new video is uploaded
+      videoFinalURL = String(VideoURL).trim();
     }
+
+    const photoFiles = req.files?.photos || [];
 
     // Photos logic - upload in parallel for better performance
     if (photoFiles.length > 0) {
